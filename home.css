@@ -1,0 +1,140 @@
+/* 0885studio: home. One fixed red screen, only the projects scroll. */
+@font-face {
+    font-family: "Red Hat Display";
+    src: url("fonts/red-hat-display-latin-wght-normal.woff2") format("woff2");
+    font-weight: 300 900;
+    font-display: swap;
+}
+
+:root {
+    --red: #e60404;
+    --violet: #5b00db;
+    --paper: #fffefb;
+    --gap: clamp(12px, 1.4vw, 22px);
+    color-scheme: only light;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body { height: 100%; overflow: hidden; background: var(--red); }
+
+body {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    color: var(--paper);
+    font: 500 16px/1.4 "Red Hat Display", sans-serif;
+}
+
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; padding: 0; }
+:focus-visible { outline: 2px solid var(--paper); outline-offset: 3px; }
+
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.skip { position: fixed; z-index: 9; top: -4rem; left: var(--gap); padding: .5rem 1rem; background: var(--paper); color: #000; }
+.skip:focus { top: var(--gap); }
+
+/* Top bar */
+.top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: var(--gap); }
+.top nav { display: flex; gap: 1rem; }
+.top a:not(.logo) { padding-block: .6rem; }
+.top a:not(.logo):hover, .top [aria-current] { text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 2px; }
+.touch { justify-self: end; }
+.logo svg { display: block; width: clamp(92px, 9vw, 136px); }
+svg.ring, .echoes { overflow: visible; }
+svg.ring { fill: var(--violet); }
+
+/* Projects */
+.track { container-type: size; display: flex; overflow: auto hidden; scrollbar-width: none; overscroll-behavior: contain; }
+.track::-webkit-scrollbar { display: none; }
+.track:focus-visible { outline-offset: -4px; }
+main { flex: none; }
+main ul { display: flex; gap: var(--gap); height: 100cqh; padding-inline: var(--gap); }
+.project { flex: none; align-self: var(--a); }
+.project a { display: block; transform: rotate(var(--tilt, 0deg)); }
+.project img, .project video {
+    display: block;
+    width: min(84cqw, calc((var(--h) * 1cqh - 4rem) * var(--r)));
+    height: auto;
+    aspect-ratio: var(--r);
+    object-fit: cover;
+    background: #b80303;
+}
+.project h2 { margin-top: .55rem; font-size: 1rem; font-weight: 700; line-height: 1.3; }
+.project p { font-size: .875rem; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; width: 0; min-width: 100%; }
+
+/* Last stop: 0885 rings */
+.call { flex: none; width: min(92cqw, 62rem); height: 100cqh; padding: 0 var(--gap) 0 clamp(16px, 7cqw, 110px); display: flex; flex-direction: column; justify-content: space-evenly; gap: 1rem; }
+.phone { position: relative; display: block; width: min(100%, 95cqh); }
+.phone svg { display: block; width: 100%; }
+.phone .echoes { position: absolute; inset: 0; fill: none; stroke: var(--violet); stroke-width: .5; }
+.call div { display: grid; gap: .8rem; max-width: 34rem; }
+.call div a { font-weight: 700; text-decoration: underline; text-underline-offset: .25em; }
+
+/* Project index */
+.index { display: flex; align-items: end; justify-content: space-between; gap: 2rem; padding: var(--gap); }
+.index ul { max-width: 62rem; font-size: clamp(.95rem, 1.45vw, 1.35rem); line-height: 1.65; }
+.index li { display: inline; }
+.index li:not(:last-child)::after { content: " / "; }
+.index li a { padding: .05em .25em; margin-inline: -.1em; }
+.index li a.on { background: var(--violet); }
+.switch { flex: none; display: flex; border: 1px solid; }
+.switch button { min-height: 40px; padding: 0 .8rem; border: 0; background: none; color: inherit; font: inherit; font-size: .875rem; cursor: pointer; }
+.switch [aria-pressed=true] { background: var(--paper); color: #000; }
+
+/* Trial: same projects, scrolling down the centre */
+.centre .track { flex-direction: column; align-items: center; overflow: hidden auto; }
+.centre main ul { flex-direction: column; align-items: center; height: auto; padding: 0; gap: 9cqh; }
+.centre .project { align-self: center; }
+.centre .project img, .centre .project video { width: min(88cqw, calc((94cqh - 4rem) * var(--r))); }
+.centre .call { padding-inline: var(--gap); align-items: center; }
+.centre .phone { width: min(100%, 95cqh); }
+
+@media (pointer: coarse) {
+    .track { scroll-snap-type: x proximity; }
+    .centre .track { scroll-snap-type: y proximity; }
+    .project, .call { scroll-snap-align: center; }
+}
+
+@media (max-width: 700px) {
+    .top { display: flex; gap: .9rem; font-size: .9375rem; }
+    .top nav { gap: .9rem; }
+    .logo { order: -1; margin-right: auto; }
+    .index { flex-direction: column; align-items: start; gap: .6rem; }
+    .switch button { min-height: 36px; }
+}
+@media (max-height: 480px) { .index ul { display: none; } }
+
+/* Ringing: two bursts, a pause, like a phone */
+@media (prefers-reduced-motion: no-preference) {
+    .ring path { transform-box: fill-box; transform-origin: 50% 60%; }
+    .call.live .ring path, .ringing .logo .ring path, .logo:hover .ring path { animation: ring 1.8s linear infinite; }
+    .ring path:nth-child(2) { animation-delay: .03s !important; }
+    .ring path:nth-child(3) { animation-delay: .06s !important; }
+    .ring path:nth-child(4) { animation-delay: .09s !important; }
+    .phone:hover .ring path { animation-duration: .9s !important; }
+
+    .echoes use { transform-box: view-box; transform-origin: center; opacity: 0; }
+    .call.live .echoes use { animation: echo 1.8s ease-out infinite; }
+    .echoes use:nth-child(2) { animation-delay: .16s !important; }
+    .echoes use:nth-child(3) { animation-delay: .32s !important; }
+
+    .project a:hover :is(img, video), .project.rung :is(img, video) { animation: buzz .5s linear; }
+    .project { animation: arrive .9s cubic-bezier(.16, 1, .3, 1) backwards; }
+    .project:nth-child(2) { animation-delay: .08s; }
+    .project:nth-child(3) { animation-delay: .16s; }
+}
+@keyframes ring {
+    0%, 18%, 26%, 44%, 100% { transform: none; }
+    2%, 8%, 14%, 28%, 34%, 40% { transform: translateX(-2.5%) rotate(-7deg); }
+    5%, 11%, 17%, 31%, 37%, 43% { transform: translateX(2.5%) rotate(7deg); }
+}
+@keyframes echo {
+    0% { opacity: .9; transform: scale(1); }
+    60%, 100% { opacity: 0; transform: scale(1.14, 1.5); }
+}
+@keyframes buzz {
+    0%, 100% { transform: none; }
+    12%, 36%, 60% { transform: translateX(-5px) rotate(-.7deg); }
+    24%, 48%, 72% { transform: translateX(5px) rotate(.7deg); }
+}
+@keyframes arrive { from { transform: translateX(60vw); } }
