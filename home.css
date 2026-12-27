@@ -33,10 +33,12 @@ ul { list-style: none; padding: 0; }
     background: #fff;
     text-transform: uppercase;
 }
-.top nav { display: flex; gap: 1.4em; }
+.top nav { grid-column: 2 / -1; display: grid; grid-template-columns: subgrid; }
+.top nav div { display: flex; gap: 1.4em; }
+.burger { display: none; }
 .top a { padding-block: .7em; }
 .top a:hover { text-decoration: underline; text-underline-offset: .25em; }
-.top > a:last-child { justify-self: end; }
+.top nav > a { justify-self: end; }
 .logo { justify-self: start; }
 .logo svg { display: block; width: clamp(64px, 6vw, 120px); fill: var(--violet); }
 
@@ -66,7 +68,33 @@ ul { list-style: none; padding: 0; }
 .labels p { width: calc((100vw - var(--w)) / 2 - 1.6 * var(--edge)); text-wrap: balance; }
 .labels p:last-child { text-align: right; }
 
+/* Phone and upright tablet: name above the drawer, discipline below */
 @media (max-width: 700px), (max-aspect-ratio: 5/4) {
-    .labels { inset: auto 0 0; padding: .8rem var(--edge) max(.8rem, env(safe-area-inset-bottom)); background: #fff; }
-    .labels p { width: 48%; }
+    .top { height: 3.5rem; padding-block: 0; }
+    .labels { position: static; }
+    .labels p, .labels p:last-child {
+        position: fixed; z-index: 150; inset: 3.5rem 0 auto; width: auto;
+        padding: .35rem var(--edge) .8rem; background: #fff; text-align: left;
+    }
+    .labels p:last-child { inset: auto 0 0; padding: .8rem var(--edge) max(1rem, env(safe-area-inset-bottom)); }
+}
+
+/* Phone menu: white page, red words; the touched line turns red and its word violet */
+@media (max-width: 700px) {
+    .js .burger {
+        display: grid; gap: 7px; align-content: center; justify-self: end; grid-column: 3;
+        width: 44px; height: 44px; margin-right: -8px; padding: 0 8px; border: 0; background: none; cursor: pointer;
+    }
+    .burger span { height: 2px; background: var(--red); }
+    .open .burger span:first-child { transform: translateY(4.5px) rotate(45deg); }
+    .open .burger span:last-child { transform: translateY(-4.5px) rotate(-45deg); }
+
+    .js .top nav { display: none; }
+    .js.open .top nav {
+        position: fixed; inset: 3.5rem 0 0; display: block; padding-top: 1.5rem;
+        background: #fff; font-size: 1.75rem; line-height: 1.1;
+    }
+    .js .top nav div { display: block; }
+    .js .top nav a { display: block; justify-self: stretch; padding: .6em var(--edge); }
+    .js .top nav a:is(:hover, :active, :focus-visible) { background: var(--red); color: var(--violet); text-decoration: none; outline: 0; }
 }
