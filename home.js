@@ -181,6 +181,7 @@
             var a = add('a', name);
             a.href = p.href;
             a.dataset.p = p.n;
+            a.classList.add('k' + p.n % 3);
             return a;
         }
         Object.keys(headings).sort().forEach(function (key) {
@@ -195,12 +196,12 @@
             h.list.forEach(function (o) {
                 if (!o.ad) return;
                 var a = link(o.p, 'ad ad-' + o.p.n % 4), pic = add('span', 'ink', a), img = pic.appendChild(o.p.img.cloneNode());
-                img.sizes = '(max-width: 700px) 46vw, 20vw';
+                img.sizes = '(max-width: 700px) 92vw, 20vw';
                 var copy = add('span', 'copy', a);
                 text('strong', o.p.name, copy); text('span', o.p.about, copy); text('b', o.p.year, copy);
             });
         });
-        var ring = add('a', 'ad house');
+        var ring = add('a', 'ad house k1');
         ring.href = menu.querySelector('a[href^="mailto:"]').href;
         ring.append(document.querySelector('.logo svg').cloneNode(true));
         text('strong', 'Ring 0885', ring);
@@ -389,7 +390,8 @@
     // Change of layout without leaving the page
     addEventListener('home', function (e) {
         if (!opened || opening < 1) return;
-        layout = e.detail; book = layout === 'book'; round = !!layout && !book;
+        var want = e.detail.split('/');
+        layout = want[0]; root.dataset.tone = want[1] || ''; book = layout === 'book'; round = !!layout && !book;
         if (book) directory();
         scrollTo(0, 0); loop = round ? count : total;
         root.dataset.home = layout;
