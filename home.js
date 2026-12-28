@@ -99,6 +99,43 @@
         wake();
     }
 
+    // The bar in negative
+    (function () {
+        var bar = document.querySelector('.top'), nav = bar.querySelector('nav');
+        var links = Array.from(nav.querySelectorAll('a'));
+        var neg = document.createElement('div');
+        neg.className = 'neg';
+        neg.inert = true;
+        neg.setAttribute('aria-hidden', 'true');
+        neg.append(bar.querySelector('.logo').cloneNode(true), nav.cloneNode(true));
+        neg.lastChild.removeAttribute('id');
+        bar.append(neg);
+        var words = Array.from(neg.querySelectorAll('nav a'));
+
+        function open(n) {
+            var r = links[n].getBoundingClientRect(), from = r.left + r.width / 2 + 'px';
+            if (!neg.classList.contains('on') && neg.style.getPropertyValue('--from') !== from) {
+                neg.style.transition = 'none';
+                neg.style.setProperty('--from', from);
+                neg.offsetWidth;
+                neg.style.transition = '';
+            }
+            neg.style.setProperty('--from', from);      // it will close on the last word touched
+            neg.classList.add('on');
+            words.forEach(function (w, i) { w.classList.toggle('hit', i === n); });
+        }
+        function close() {
+            neg.classList.remove('on');
+            words.forEach(function (w) { w.classList.remove('hit'); });
+        }
+        links.forEach(function (a, n) {
+            a.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') open(n); });
+            a.addEventListener('focus', function () { if (a.matches(':focus-visible')) open(n); });
+            a.addEventListener('blur', close);
+        });
+        nav.addEventListener('pointerleave', close);
+    }());
+
     // Phone menu
     var burger = document.querySelector('.burger'), menu = document.getElementById('menu');
     function toggle(open) {

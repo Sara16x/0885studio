@@ -35,19 +35,35 @@ ul { list-style: none; padding: 0; }
     background: var(--bg);
     text-transform: uppercase;
 }
-.top nav, .top nav div { display: flex; gap: 2em; }
+.top nav, .top nav div { display: flex; }
 .burger { display: none; }
 .top a { padding-block: 1em; }
+.top nav a { padding-inline: 1em; }
+.top nav > a { padding-right: 0; }
 .logo { justify-self: start; }
 .logo svg { display: block; width: clamp(64px, 6vw, 120px); fill: var(--ink); }
 
-/* Pointing at a link turns the whole bar to its negative */
-.top { color: var(--ink); transition: background-color .25s, color .25s; }
-.logo svg { transition: fill .25s; }
-@media (min-width: 701px) {
-    .top:has(nav a:is(:hover, :focus-visible)) { --bg: var(--red); --ink: #fff; }
-    .top nav a:focus-visible { outline-color: #fff; }
+/* Pointing at a link: a red slab opens from that word to both ends of the bar.
+   It is the same bar in negative, so letters flip exactly where its edge passes. No fades. */
+.neg {
+    --ink: #fff;
+    position: absolute; inset: 0; display: grid; grid-template-columns: inherit; align-items: center;
+    padding: inherit; background: var(--red); color: #fff; pointer-events: none;
+    clip-path: inset(0 calc(100% - var(--from, 100%)) 0 var(--from, 100%));
+    transition: clip-path .42s cubic-bezier(.76, 0, .18, 1);
 }
+.neg.on { clip-path: inset(0); }
+.neg nav a { display: inline-block; }
+.neg nav a.hit { animation: word .5s .1s linear; }
+@keyframes word {
+    0%, 100% { transform: none; }
+    12%, 36%, 60% { transform: translateY(-3px) rotate(-3deg); }
+    24%, 48%, 72% { transform: translateY(3px) rotate(3deg); }
+    86% { transform: translateY(-1px) rotate(-1deg); }
+}
+.top nav a:focus-visible { outline-color: transparent; }
+@media (max-width: 700px) { .neg { display: none; } }
+@media (prefers-reduced-motion: reduce) { .neg { transition: none; } .neg nav a.hit { animation: none; } }
 
 /* Without script: a plain centred column */
 .deck { padding-top: 7rem; }
@@ -118,6 +134,6 @@ ul { list-style: none; padding: 0; }
         background: #fff; font-size: 1.75rem; line-height: 1.1;
     }
     .js .top nav div { display: block; }
-    .js .top nav a { display: block; padding: .6em var(--edge); }
+    .js .top nav a { display: block; padding: .6em var(--edge); outline: 0; }
     .js .top nav a:is(:hover, :active, :focus-visible) { background: var(--red); color: var(--violet); text-decoration: none; outline: 0; }
 }
