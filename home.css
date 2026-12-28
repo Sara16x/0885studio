@@ -129,7 +129,7 @@ ul { list-style: none; padding: 0; }
 .book > * { break-inside: avoid; margin-bottom: .55em; }
 .heading { break-after: avoid; padding: .3em .4em .32em; background: var(--k); color: var(--page); font: inherit; font-weight: 700; text-align: center; text-transform: uppercase; }
 .heading:not(:first-child) { margin-top: 1.1em; }
-.line, .ad, .copy { display: block; }
+.line, .ad { display: block; }
 .line { margin-bottom: .1em; padding: .14em .2em .18em; }
 .row { display: flex; align-items: last baseline; text-transform: uppercase; }
 .row::before {
@@ -144,25 +144,16 @@ ul { list-style: none; padding: 0; }
 .ad { margin-block: .7em .9em; border: var(--stroke) var(--k); color: var(--k); }
 .ink { display: block; background: var(--dark, var(--k)); }
 .ink img { display: block; width: 100%; height: auto; max-height: 20em; object-fit: cover; filter: grayscale(1) contrast(1.25); mix-blend-mode: screen; }
-.copy { padding: .55em .5em .6em; text-align: center; text-wrap: balance; }
-.ad :is(strong, b) { display: block; font-size: 1.55em; font-weight: 800; line-height: .92; text-transform: uppercase; }
-.copy span { display: block; padding-block: .35em .3em; }
-.copy b { font-variant-numeric: tabular-nums; }
-/* No two neighbours alike: title under, solid with title above, title running up the side, title above */
-.ad-1 { display: flex; flex-direction: column-reverse; background: var(--k); color: var(--page); }
-.ad-2 { display: grid; grid-template-columns: auto minmax(0, 1fr); }
-.ad-2 .ink { grid-area: 1 / 2; position: relative; min-height: 9em; }
-.ad-2 .ink img { position: absolute; inset: 0; height: 100%; max-height: none; }
-.ad-2 .copy { display: contents; }
-.ad-2 strong { grid-area: 1 / 1; padding: .3em .22em .3em .16em; writing-mode: vertical-rl; rotate: 180deg; white-space: nowrap; text-align: left; }
-.ad-2 .copy span { grid-area: 2 / 1 / 3 / 3; padding: .5em 3.6em .5em .4em; text-align: left; }
-.ad-2 b { grid-area: 2 / 2; justify-self: end; align-self: end; padding: .2em .2em .24em; }
-.ad-3 { display: flex; flex-direction: column-reverse; }
-.ad-3 .copy { text-align: left; }
-.house { padding: 1.1em .6em 1em; background: var(--k); color: var(--page); text-align: center; }
-.house svg { display: block; width: 46%; margin: 0 auto .8em; fill: currentColor; }
+/* Every advertisement is set the same way, like the lines: name left, year right, discipline under */
+.copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .6em; align-items: first baseline; padding: .5em .4em .55em; }
+.ad :is(strong, b) { font-size: 1.25em; font-weight: 700; line-height: 1; text-transform: uppercase; }
+.copy b { grid-area: 1 / 2; font-variant-numeric: tabular-nums; }
+.copy span { grid-area: 2 / 1 / 3 / 3; padding-top: .2em; }
+.house { padding: .9em .4em .55em; background: var(--k); color: var(--page); }
+.house strong { display: block; }
+.house svg { display: block; width: 46%; margin-bottom: 1.4em; fill: currentColor; }
 .house:is(:hover, :focus-visible) svg { animation: ring 1.6s ease-in-out infinite; }
-.house > span { display: block; padding-top: .4em; overflow-wrap: anywhere; }
+.house > span { display: block; padding-top: .2em; overflow-wrap: anywhere; }
 
 /* White on red: page, bar and menus turn with it */
 [data-tone="red"] { --bg: var(--red); --ink: #fff; --k: #fff; --page: var(--red); --dark: var(--red); }
@@ -180,9 +171,7 @@ ul { list-style: none; padding: 0; }
 @media (max-width: 700px) {
     [data-home="book"] .book { columns: 1; padding: 4.2rem var(--edge) 7rem; font-size: .875rem; }
     .ink img { max-height: 27em; }
-    .ad :is(strong, b) { font-size: 1.75em; }
-    .ad-2 .ink { min-height: 20em; }
-    .ad-2 b { padding-top: 0; }
+    .ad :is(strong, b) { font-size: 1.4em; }
     .line { padding-block: .32em .36em; }
 }
 /* It is set block after block, in reading order (home.js adds .due to those still to come) */

@@ -195,10 +195,10 @@
             });
             h.list.forEach(function (o) {
                 if (!o.ad) return;
-                var a = link(o.p, 'ad ad-' + o.p.n % 4), pic = add('span', 'ink', a), img = pic.appendChild(o.p.img.cloneNode());
+                var a = link(o.p, 'ad'), pic = add('span', 'ink', a), img = pic.appendChild(o.p.img.cloneNode());
                 img.sizes = '(max-width: 700px) 92vw, 20vw';
                 var copy = add('span', 'copy', a);
-                text('strong', o.p.name, copy); text('span', o.p.about, copy); text('b', o.p.year, copy);
+                text('strong', o.p.name, copy); text('b', o.p.year, copy); text('span', o.p.about, copy);
             });
         });
         var ring = add('a', 'ad house k1');
