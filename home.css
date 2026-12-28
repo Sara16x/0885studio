@@ -120,11 +120,13 @@ ul { list-style: none; padding: 0; }
 .book { display: none; }
 [data-home="book"] { --k: var(--red); --page: #fff; --stroke: 1px solid; }
 [data-home="book"], [data-home="book"] body { height: auto; overflow: visible; overscroll-behavior: auto; }
+[data-home="book"] body { display: flex; flex-direction: column; min-height: 100svh; }
+[data-home="book"] main { flex: 1; }
 [data-home="book"].open { overflow: hidden; }
 [data-home="book"] :is(.deck, .labels) { display: none; }
 [data-home="book"] .book {
     display: block; columns: 5; column-gap: 1.1rem; column-rule: var(--stroke) var(--k); color: var(--k);
-    padding: clamp(4.4rem, 6.2vw, 7.6rem) var(--edge) 6rem; font-size: clamp(.75rem, .9vw, 1rem); line-height: 1; letter-spacing: var(--tight);
+    padding: clamp(4.4rem, 6.2vw, 7.6rem) var(--edge) 2rem; font-size: clamp(.75rem, .9vw, 1rem); line-height: 1; letter-spacing: var(--tight);
 }
 .book > * { break-inside: avoid; margin-bottom: .55em; }
 .heading { break-after: avoid; padding: .3em .4em .32em; background: var(--k); color: var(--page); font: inherit; font-weight: 700; text-align: center; text-transform: uppercase; }
@@ -156,11 +158,21 @@ ul { list-style: none; padding: 0; }
 @media (max-width: 1100px) { [data-home="book"] .book { columns: 4; } }
 @media (max-width: 900px) { [data-home="book"] .book { columns: 3; } }
 @media (max-width: 700px) {
-    [data-home="book"] .book { columns: 1; padding: 4.2rem var(--edge) 7rem; font-size: .875rem; }
+    [data-home="book"] .book { columns: 1; padding: 4.2rem var(--edge) 1.5rem; font-size: .875rem; }
     .ink img { max-height: 27em; }
     .ad :is(strong, b) { font-size: 1.4em; }
     .line { padding-block: .32em .36em; }
 }
+/* A thin last line. The other layouts fill the screen and have no end of page to put it at. */
+.foot {
+    display: flex; justify-content: space-between; gap: 1em; margin-inline: var(--edge); padding-block: .3em max(.3em, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--ink); color: var(--ink); line-height: 1; letter-spacing: var(--tight);
+}
+.foot > * { padding-block: .5em; }
+.foot a:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: .2em; }
+.js:not([data-home="book"]) .foot { display: none; }
+.bare .foot { visibility: hidden; }
+
 /* It is set block after block, in reading order (home.js adds .due to those still to come) */
 [data-home="book"].loading .book, .book > .due { visibility: hidden; }
 

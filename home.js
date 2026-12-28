@@ -252,6 +252,7 @@
         burger.setAttribute('aria-expanded', open);
         deck.inert = open;
         if (pages) pages.inert = open;
+        document.querySelector('.foot').inert = open;
     }
     burger.addEventListener('click', function () { toggle(!root.classList.contains('open')); });
     menu.addEventListener('click', function (e) { if (e.target.closest('a')) toggle(false); });
