@@ -1,4 +1,5 @@
-// 0885studio: project page. The phone menu, the squares on prev and next, and the opening once the first photograph is ready.
+// 0885studio: project page. The phone menu, the squares on prev and next, the texts
+// that follow the photographs, the silent videos, and the opening once the first photograph is ready.
 (function () {
     'use strict';
     var root = document.documentElement, burger = document.querySelector('.burger');
@@ -39,7 +40,47 @@
         img.decode().catch(function () {});         // ready before it is asked for
     });
 
+    // Each text with a data-at belongs to the photograph of that id. On a phone it is read right before it;
+    // beside the photographs, if all the texts do not fit, only the one of the passing photographs is open.
+    var about = document.querySelector('.about'), turn = document.querySelector('.turn'), steps = false;
+    var texts = Array.from(about.querySelectorAll('section[data-at]')).map(function (s) {
+        var home = document.createComment('');
+        s.before(home);
+        return { text: s, home: home, at: document.getElementById(s.dataset.at) };
+    });
+    function open(n) { texts.forEach(function (t, i) { t.text.classList.toggle('now', i === n); }); }
+    function follow() {
+        if (!steps) return;
+        var n = 0;
+        texts.forEach(function (t, i) { if (t.at.getBoundingClientRect().top <= innerHeight / 2) n = i; });
+        if (innerHeight + scrollY >= root.scrollHeight - 2) n = texts.length - 1;
+        open(n);
+    }
+    function arrange() {
+        var phone = innerWidth <= 700, room = innerHeight - turn.offsetHeight, most = 0;
+        texts.forEach(function (t) { if (phone) t.at.before(t.text); else t.home.after(t.text); });
+        about.classList.remove('steps', 'tall');
+        steps = !phone && texts.length > 1 && about.offsetHeight > room;
+        about.classList.toggle('steps', steps);
+        texts.forEach(function (t, i) { if (steps) { open(i); most = Math.max(most, about.offsetHeight); } });
+        about.classList.toggle('tall', !phone && Math.max(most, about.offsetHeight) > room);
+        follow();
+    }
+    arrange();
+    addEventListener('resize', arrange);
+    addEventListener('scroll', follow, { passive: true });
+    document.fonts.ready.then(arrange);
+
+    // Silent videos are fetched when they come near, and play only while in view
+    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var watch = new IntersectionObserver(function (list) {
+        list.forEach(function (e) { if (e.isIntersecting) e.target.play().catch(function () {}); else e.target.pause(); });
+    }, { rootMargin: '25% 0px' });
+    document.querySelectorAll('video[loop]').forEach(function (v) { if (calm) v.controls = true; else watch.observe(v); });
+
     function show() { root.classList.remove('wait'); }
-    document.querySelector('.photos img').decode().then(show, show);
+    var first = document.querySelector('.photos > :not(section)'), cover = first;
+    if (first.poster) { cover = new Image(); cover.src = first.poster; }
+    cover.decode().then(show, show);
     setTimeout(show, 3000);
 }());

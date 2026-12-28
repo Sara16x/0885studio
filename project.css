@@ -13,7 +13,7 @@ html.page.js .foot { display: flex; }
 .page .top a { pointer-events: auto; }
 
 .photos { grid-area: 1 / 2 / 3 / 3; align-self: start; }
-.photos img { display: block; width: 100%; height: auto; }
+.photos :is(img, video) { display: block; width: 100%; height: auto; }
 
 
 .about { grid-area: 1 / 3; position: sticky; top: 0; align-self: start; padding: var(--start) var(--edge) 0 var(--near); }
@@ -21,8 +21,19 @@ html.page.js .foot { display: flex; }
 .about .row { font-size: 1.5em; font-weight: 700; }
 .about h1 { font: inherit; }
 .about header p { padding-top: .35em; }
-.about > p { max-width: 31em; font-size: 1.1em; letter-spacing: -.035em; text-wrap: pretty; }
-.about h2 { margin: 2em 0 .35em; font: inherit; font-weight: 700; line-height: 1; text-transform: uppercase; }
+.project :is(section p, .about > p) { max-width: 31em; font-size: 1.1em; letter-spacing: -.035em; text-wrap: pretty; }
+.about > p + p { margin-top: .8em; }
+.project h2 { margin: 2em 0 .35em; font: inherit; font-weight: 700; line-height: 1; text-transform: uppercase; }
+
+.project .note { margin-top: 2em; font-size: .92em; }
+/* Texts too long to hold still beside the photographs: every heading stays in view, and only the
+   text of the photographs now passing is open. project.js decides. */
+.steps section h2 { margin: .5em 0; }
+.steps section:first-of-type h2 { margin-top: 2em; }
+.steps section.now h2 { margin-bottom: .35em; }
+.steps section.now p { margin-bottom: 1.2em; }
+.steps section:not(.now) p { display: none; }
+.tall { max-height: calc(100svh - 3.2rem); overflow-y: auto; }
 
 .turn { grid-area: 2 / 3; position: sticky; bottom: 0; align-self: end; display: flex; justify-content: space-between; padding: 1rem var(--edge) 1rem var(--near); line-height: 1; text-transform: uppercase; }
 .turn a { margin-inline: -.3em; padding: .22em .3em .26em; }
@@ -45,13 +56,16 @@ html.page.js .foot { display: flex; }
     .about { position: static; padding: 0 var(--edge) 2rem; }
     .about header { margin-bottom: 1.6em; }
     .photos { padding: 0; }
+    .photos section { padding: 1.6rem var(--edge) 1.8rem; }
+    .photos section h2 { margin-top: 0; }
+    .photos [id] { scroll-margin-top: 3.5rem; }
     .turn { position: static; padding: 1.2rem var(--edge); }
 }
 
 /* Opening: once the first photograph is here, the page is printed as the directory is */
 .wait :is(.about, .photos, .turn) { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
-    .page:not(.wait) .photos img:first-child { animation: down .8s cubic-bezier(.7, 0, .15, 1) backwards; }
+    .page:not(.wait) .photos > :first-child { animation: down .8s cubic-bezier(.7, 0, .15, 1) backwards; }
     .page:not(.wait) .about > * { animation: along .5s cubic-bezier(.7, 0, .15, 1) backwards; }
     .page:not(.wait) .about > :nth-child(2) { animation-delay: .12s; }
     .page:not(.wait) .about > :nth-child(n + 3) { animation-delay: .24s; }
