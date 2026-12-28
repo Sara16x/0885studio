@@ -1,6 +1,6 @@
 // 0885studio: home. An endless archive of projects, moved by wheel, finger or arrows.
 // <html data-home> chooses how they are laid out: nothing = filed on a diagonal,
-// "dial" = in the holes of a telephone dial, "ring" = on a circle, growing towards the front.
+// "dial" = in the holes of a telephone dial, "ring" = round, on a circle, growing towards the front.
 (function () {
     'use strict';
     var root = document.documentElement;
@@ -55,8 +55,8 @@
             root.style.setProperty('--d', D + 'px');
         }
         if (layout === 'ring') {
-            size = Math.min(W * .58, room * .56);
-            R = Math.min(W * .34, room * .36);
+            size = Math.min(W * .58, room * .54);     // as large as fits without touching the bar
+            R = Math.min(W * .31, room * .36);
             cx = W / 2 - size / 4;
         }
         if (size) root.style.setProperty('--s', size + 'px'); else root.style.removeProperty('--s');
@@ -109,7 +109,7 @@
                 var far = R * spread * (layout === 'dial' ? 1 : 1 + lift[n] * .12);
                 var top = Math.round(1000 - Math.abs(d) * 20);
                 if (c.order !== top) { c.order = top; c.style.zIndex = top; }
-                c.style.transform = 'translate3d(' + (cx + far * Math.cos(angle) - side / 2).toFixed(2) + 'px,' +
+                c.style.transform = 'translate3d(' + (W / 2 + (cx - W / 2) * spread + far * Math.cos(angle) - side / 2).toFixed(2) + 'px,' +
                     (midY + far * Math.sin(angle) - side / 2).toFixed(2) + 'px,0) scale(' + (close * (.3 + .7 * spread)).toFixed(4) + ')';
                 return;
             }
@@ -259,8 +259,8 @@
         a.addEventListener('pointerdown', function (e) { touch = e.pointerType !== 'mouse'; });
         a.addEventListener('click', function (e) {
             if (moved) { e.preventDefault(); return; }
-            if (layout === 'dial' && e.detail && !(e.ctrlKey || e.metaKey || e.shiftKey)) {
-                // Dial it: the hole runs clockwise to the stop, then the project opens
+            if (round && e.detail && !(e.ctrlKey || e.metaKey || e.shiftKey)) {
+                // Dial it: the project runs clockwise to its resting place, then opens
                 var by = Math.round(((depth(n) - (target - pos)) % count + count) % count) % count;
                 if (!by) return;
                 e.preventDefault();
