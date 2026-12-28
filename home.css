@@ -84,19 +84,27 @@ ul { list-style: none; padding: 0; }
 .labels p { position: fixed; z-index: 150; left: var(--edge); top: clamp(4.2rem, 6vw, 7rem); max-width: 40vw; }
 .labels p:last-child { inset: auto var(--edge) max(var(--edge), env(safe-area-inset-bottom)) auto; text-align: right; text-wrap: balance; }
 
-/* Opening, in order: 0885 rings in the middle, goes, comes back in the bar while the
-   projects open; menu and captions arrive once every project is in place. No fades. */
-.logo svg { transition: transform .32s cubic-bezier(.3, 0, .1, 1); }
+/* Opening, in order: 0885 rings in the middle and goes; the projects open; then logo, menu
+   and captions rise together, one gesture running from left to right. No fades. */
 .loading .logo { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .loading .logo svg { animation: ring 1.6s ease-in-out infinite; will-change: transform; }
-.leaving .logo svg, .unsigned .logo svg { animation: none; transform: scale(0); }
-.top > nav, .burger, .labels p { clip-path: inset(-12px); transition: clip-path .55s cubic-bezier(.7, 0, .15, 1); }
-.labels p { transition-delay: .12s; }
-.bare :is(.top > nav, .burger, .labels p) { clip-path: inset(100% -12px -12px); visibility: hidden; }
+.leaving .logo svg { animation: none; transform: scale(0); transition: transform .32s cubic-bezier(.3, 0, .1, 1); }
+.top > .logo, .top > nav a, .burger, .labels p { --late: 0s; clip-path: inset(-12px); }
+html:not(.loading):not(.open) :is(.top > .logo, .top > nav a, .burger, .labels p) {
+    transition: transform .7s cubic-bezier(.2, .8, .2, 1) var(--late), clip-path .7s cubic-bezier(.2, .8, .2, 1) var(--late);
+}
+.top > nav div a:first-child { --late: .08s; }
+.top > nav div a:last-child { --late: .14s; }
+.top > nav > a, .burger { --late: .2s; }
+.labels p:first-child { --late: .08s; }
+.labels p:last-child { --late: .2s; }
+.bare:not(.loading) .top > .logo, .bare :is(.top > nav a, .burger, .labels p) {
+    transform: translateY(110%); clip-path: inset(-12px -12px 110%); visibility: hidden;
+}
 /* Painted while still unseen, so that nothing has to be prepared during the movement */
 .loading .deck { opacity: .001; pointer-events: none; }
 .logo:is(:hover, :focus-visible) svg { animation: ring 1.6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .logo svg { animation: none !important; } .logo svg, .top > nav, .burger, .labels p { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .logo svg { animation: none !important; } .leaving .logo svg, html:not(.loading):not(.open) :is(.top > .logo, .top > nav a, .burger, .labels p) { transition: none; } }
 @keyframes ring {
     0%, 48%, 100% { transform: none; }
     4% { transform: scale(1.030) rotate(4deg); }

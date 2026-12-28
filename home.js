@@ -59,7 +59,7 @@
             var t = opening;
             spread = t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
             if (t < 1) busy = true;
-            else root.classList.remove('bare');
+            if (t > .92) root.classList.remove('bare');     // the projects have all but landed
         }
 
         var front = 0, near = Infinity;
@@ -246,13 +246,9 @@
         root.classList.add('leaving');
         return wait(still.matches ? 0 : 340);
     }).then(function () {
-        root.classList.add('unsigned');
         root.classList.remove('loading', 'leaving');
         measure();
         opened = true;
         wake();
-        return wait(still.matches ? 0 : 500);
-    }).then(function () {
-        root.classList.remove('unsigned');
     });
 }());
