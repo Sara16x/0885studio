@@ -36,7 +36,7 @@ ul { list-style: none; padding: 0; }
     background: var(--bg);
     text-transform: uppercase; line-height: 1; letter-spacing: var(--tight);
 }
-.top nav, .top nav div { display: flex; }
+.top nav, .top nav div { display: flex; align-items: center; }
 .burger { display: none; }
 .top a { padding-block: 1em; }
 .top nav a { padding-inline: 1em; }
@@ -44,24 +44,25 @@ ul { list-style: none; padding: 0; }
 .logo { justify-self: start; }
 .logo svg { transform-box: border-box; transform-origin: 50% 50%; display: block; width: clamp(64px, 6vw, 120px); fill: var(--ink); }
 
-/* Pointing at a link: a frame of the page's one stroke opens from the middle of the word, which rings
-   once, and slides on to the next word. No fades, no fills. */
-.top nav { position: relative; }
-.top .frame {
-    position: absolute; top: 50%; left: 0; height: 2.3em; margin-top: -1.15em; border: 1px solid var(--ink); pointer-events: none;
-    clip-path: inset(0 50%); transition: clip-path .3s cubic-bezier(.7, 0, .15, 1), left .3s cubic-bezier(.7, 0, .15, 1), width .3s cubic-bezier(.7, 0, .15, 1);
+/* About and Project are plain words that shake once when pointed at. Ring 0885 is the one solid
+   block of the bar, and it rings like a phone, in bursts, for as long as it is pointed at. */
+.top nav > a { transform-origin: calc(50% + .5em) 50%; }   /* it has room only on its left: this is the middle of the block */
+.ring { display: block; padding: .42em .7em; background: var(--ink); color: var(--bg); }
+@media (min-width: 701px) {
+    .top nav a:is(:hover, :focus-visible) { animation: word .5s linear; text-decoration: none; }
+    .top nav > a:is(:hover, :focus-visible) { animation: ring 1.1s linear infinite; }
 }
-.top .frame.on { clip-path: inset(0); }
-.top nav > a { transform-origin: calc(50% + .5em) 50%; }   /* it has room only on its left: this is the middle of the word */
-.top nav a.hit { animation: word .5s linear; }
+@keyframes ring {
+    0%, 45%, 100% { transform: none; }
+    5%, 15%, 25%, 35% { transform: rotate(-4deg) scale(1.06); }
+    10%, 20%, 30%, 40% { transform: rotate(4deg) scale(1.06); }
+}
 @keyframes word {
     0%, 100% { transform: none; }
     14%, 42%, 70% { transform: scale(1.1) rotate(-3deg); }
     28%, 56%, 84% { transform: scale(1.1) rotate(3deg); }
 }
-.top nav a:focus-visible { outline-color: transparent; }
-@media (max-width: 700px) { .top .frame { display: none; } .top nav a.hit { animation: none; } }
-@media (prefers-reduced-motion: reduce) { .top .frame { transition: none; } .top nav a.hit { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .top nav a:is(:hover, :focus-visible) { animation: none !important; text-decoration: underline; text-underline-offset: .3em; } }
 
 /* Without script: a plain centred column */
 .deck { padding-top: 7rem; }
@@ -159,13 +160,6 @@ ul { list-style: none; padding: 0; }
     .ad :is(strong, b) { font-size: 1.4em; }
     .line { padding-block: .32em .36em; }
 }
-/* The bar ends on the same stroke, drawn from left to right when it arrives */
-[data-home="book"] .top::after {
-    content: ""; position: absolute; inset: auto var(--edge) 0; height: 1px; background: var(--ink);
-    transform-origin: 0 50%; transition: transform .7s cubic-bezier(.7, 0, .15, 1);
-}
-[data-home="book"].bare .top::after { transform: scaleX(0); transition: none; }
-
 /* A thin last line. The other layouts fill the screen and have no end of page to put it at. */
 .foot {
     display: flex; justify-content: space-between; gap: 1em; margin-inline: var(--edge); padding-block: .3em max(.3em, env(safe-area-inset-bottom));
@@ -252,4 +246,7 @@ html:not(.loading):not(.open) :is(.top > .logo, .top > nav a, .burger, .labels p
     .js.open[data-tone="red"] { --bg: var(--red); --ink: #fff; }
     .js.open[data-tone="red"] .top nav { background: var(--red); }
     .js[data-tone="red"] .top nav a:is(:hover, :active, :focus-visible) { background: #fff; }
+    .js .top nav > a:is(:hover, :active, :focus-visible) { background: none; }
+    .ring { width: fit-content; padding: .08em .3em .1em; background: var(--red); color: #fff; }
+    [data-tone="red"] .ring { background: #fff; color: var(--red); }
 }

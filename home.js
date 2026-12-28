@@ -218,36 +218,6 @@
         pages.offsetWidth;
     }
 
-    // The frame around the pointed link
-    (function () {
-        var nav = document.querySelector('.top nav'), links = Array.from(nav.querySelectorAll('a'));
-        var frame = document.createElement('span'), text = document.createRange();
-        frame.className = 'frame';
-        nav.append(frame);
-        function open(n) {
-            links.forEach(function (a) { a.classList.remove('hit'); });      // measured before it rings
-            text.selectNodeContents(links[n]);
-            var r = text.getBoundingClientRect(), room = parseFloat(getComputedStyle(nav).fontSize) * .65;
-            var on = frame.classList.contains('on');
-            if (!on) frame.style.transition = 'none';                        // it opens here, it does not travel here
-            frame.style.left = r.left - nav.getBoundingClientRect().left - room + 'px';
-            frame.style.width = r.width + 2 * room + 'px';
-            if (!on) { frame.offsetWidth; frame.style.transition = ''; }
-            frame.classList.add('on');
-            links[n].classList.add('hit');
-        }
-        function close() {
-            frame.classList.remove('on');
-            links.forEach(function (a) { a.classList.remove('hit'); });
-        }
-        links.forEach(function (a, n) {
-            a.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') open(n); });
-            a.addEventListener('focus', function () { if (a.matches(':focus-visible')) open(n); });
-            a.addEventListener('blur', close);
-        });
-        nav.addEventListener('pointerleave', close);
-    }());
-
     // Phone menu
     var burger = document.querySelector('.burger'), menu = document.getElementById('menu');
     function toggle(open) {
