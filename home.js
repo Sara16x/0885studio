@@ -55,7 +55,7 @@
         if (size) root.style.setProperty('--s', size + 'px'); else root.style.removeProperty('--s');
         side = cards[0].offsetWidth;
         // Covers no larger than needed: small circles must not carry full pictures around
-        var sizes = round ? Math.ceil(side) + 'px' : '(max-width: 700px) 68vw, 38vw';
+        var sizes = round ? Math.ceil(side) + 'px' : book ? '(max-width: 700px) 92vw, 20vw' : '(max-width: 700px) 68vw, 38vw';
         if (sizes !== asked) { asked = sizes; cards.forEach(function (c) { var i = c.querySelector('img'); if (i.srcset) i.sizes = sizes; }); }
         dx = W * (tall ? .13 : .108);
         dy = H * (tall ? .098 : .145);
@@ -88,11 +88,11 @@
 
         if (opened && opening < 1) {
             // Counted in frames actually shown: a slow frame delays the movement, never skips it
-            opening = still.matches ? 1 : Math.min(1, opening + Math.min(dt, 1 / 24) / (layout ? 1.1 : 1.7));
+            opening = still.matches ? 1 : Math.min(1, opening + Math.min(dt, 1 / 24) / (book ? 1.3 : round ? 1.1 : 1.7));
             var t = opening;
             spread = t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
             if (t < 1) busy = true;
-            if (book) Array.from(pages.children).forEach(function (b, i, all) { b.classList.toggle('due', i / all.length >= t); });
+            if (book) Array.from(pages.children).forEach(function (b) { if (b.at <= t) b.classList.remove('due'); });
             if (t > .92) root.classList.remove('bare');     // the projects have all but landed
         }
 
@@ -206,6 +206,16 @@
         });
         pages.addEventListener('pointerleave', function () { pages.querySelectorAll('.hit').forEach(function (o) { o.classList.remove('hit'); }); });
         deck.after(pages);
+    }
+
+    // When each block is printed: by its height on the screen, each column a little after the one before
+    function compose() {
+        Array.from(pages.children).forEach(function (b) {
+            var r = b.getBoundingClientRect();
+            b.at = Math.min(.8, Math.max(0, r.top) / H * .62 + r.left / W * .22);
+            b.classList.add('due');
+        });
+        pages.offsetWidth;
     }
 
     // The bar in negative
@@ -357,8 +367,8 @@
     } catch (e) { /* private mode */ }
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     wake();                                     // first paint, unseen
-    var covers = Promise.all(cards.map(function (c) {
-        return c.querySelector('img').decode().catch(function () {});
+    var covers = Promise.all((book ? Array.from(pages.querySelectorAll('img')) : cards.map(function (c) { return c.querySelector('img'); })).map(function (i) {
+        return i.decode().catch(function () {});
     }));
     // Let the ring finish: the logo leaves while it is still
     function silence() {
@@ -372,6 +382,7 @@
             root.classList.add('leaving');
             return wait(still.matches ? 0 : 340);
         }).then(function () {
+            if (book) compose();
             root.classList.remove('loading', 'leaving');
             measure();
             opened = true;

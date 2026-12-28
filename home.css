@@ -173,8 +173,13 @@ ul { list-style: none; padding: 0; }
 .js:not([data-home="book"]) .foot { display: none; }
 .bare .foot { visibility: hidden; }
 
-/* It is set block after block, in reading order (home.js adds .due to those still to come) */
-[data-home="book"].loading .book, .book > .due { visibility: hidden; }
+/* The only movement of the page: while it opens it is printed, down all columns at once. Headings and
+   lines run from left to right, pictures from top to bottom, with a sharp edge. home.js lifts .due. */
+[data-home="book"].loading .book { visibility: hidden; }
+.book > * { clip-path: inset(-4px); transition: clip-path .5s cubic-bezier(.7, 0, .15, 1); }
+.book > .due { clip-path: inset(0 100% 0 0); transition: none; }
+.book > .ad.due { clip-path: inset(0 0 100%); }
+@media (prefers-reduced-motion: reduce) { .book > * { transition: none; } }
 
 /* Opening, in order: 0885 rings in the middle and goes; the projects open; then logo, menu
    and captions rise together, one gesture running from left to right. No fades. */
