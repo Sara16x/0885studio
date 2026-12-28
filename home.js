@@ -33,8 +33,9 @@
     var spread = 0, opening = 0, opened = false;     // 0: closed behind the logo, 1: filed
     var SCROLL = .55;               // screens of scrolling for each project
     var layout = root.dataset.home || '', round = !!layout, loop = round ? count : total;
-    var R, cx, dialled = null;
+    var R, cx, dialled = null, lively = false;
     var STEP = 2 * Math.PI / count;
+    var asked = '';
     var SMALL = .42;                // sizes: the farthest circle, against the front one
 
     function measure() {
@@ -52,15 +53,21 @@
         }
         if (size) root.style.setProperty('--s', size + 'px'); else root.style.removeProperty('--s');
         side = cards[0].offsetWidth;
+        // Covers no larger than needed: small circles must not carry full pictures around
+        var sizes = round ? Math.ceil(side) + 'px' : '(max-width: 700px) 68vw, 38vw';
+        if (sizes !== asked) { asked = sizes; cards.forEach(function (c) { var i = c.querySelector('img'); if (i.srcset) i.sizes = sizes; }); }
         dx = W * (tall ? .13 : .108);
         dy = H * (tall ? .098 : .145);
         midY = (H + bar) / 2;
         if (round) {
-            // Name and discipline sit in the free space inside the circle
-            var inner = 2 * R - size * (layout === 'ring' ? 1 : (1 + SMALL) / 2);
-            root.style.setProperty('--mid-x', cx - (layout === 'ring' ? 0 : size * (1 - SMALL) / 4) + 'px');
-            root.style.setProperty('--mid-y', midY + 'px');
-            root.style.setProperty('--inner', inner * .86 + 'px');
+            // Name and discipline sit in the free space inside the circle; on a phone, under it
+            var even = layout === 'ring', far = size * (even ? 1 : SMALL), under = tall && W <= 700;
+            var inner = 2 * R - (size + far) / 2, wide = 2 * R + (size + far) / 2;
+            if (under) midY -= 24;
+            root.style.setProperty('--mid-x', (under ? W / 2 : cx - (size - far) / 4) + 'px');
+            root.style.setProperty('--mid-y', (under ? midY + R + size / 2 + 40 : midY) + 'px');
+            root.style.setProperty('--inner', (under ? Math.min(wide, W - 32) : inner * .86) + 'px');
+            root.style.setProperty('--most', under ? '100em' : '14.5em');
         }
     }
 
@@ -80,7 +87,7 @@
 
         if (opened && opening < 1) {
             // Counted in frames actually shown: a slow frame delays the movement, never skips it
-            opening = still.matches ? 1 : Math.min(1, opening + Math.min(dt, 1 / 30) / 1.7);
+            opening = still.matches ? 1 : Math.min(1, opening + Math.min(dt, 1 / 24) / (round ? 1.1 : 1.7));
             var t = opening;
             spread = t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
             if (t < 1) busy = true;
@@ -129,6 +136,7 @@
             words[3].textContent = year ? ', ' + year : '';
         }
         if (dialled && Math.abs(target - pos) < .03) { location.href = dialled; dialled = null; }
+        if (round && busy !== lively) { lively = busy; root.classList.toggle('lively', busy); }
         running = busy;
         if (busy) requestAnimationFrame(draw);
     }

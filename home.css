@@ -80,12 +80,11 @@ ul { list-style: none; padding: 0; }
 .card img { -webkit-user-drag: none; }
 
 /* Projects on a circle, like the holes of a telephone dial */
-[data-home]:not([data-home=""]) :is(.card, .card a, .cover) { border-radius: 50%; }
-[data-home]:not([data-home=""]) .cover { overflow: hidden; }
+[data-home]:not([data-home=""]) :is(.card, .card a, .cover, .cover img) { border-radius: 50%; }
 [data-home]:not([data-home=""]) .deck { cursor: grab; }
 [data-home]:not([data-home=""]) .deck:active { cursor: grabbing; }
-/* Sizes change here: let each circle be redrawn sharp at its own size */
-[data-home]:not([data-home=""]) .card { will-change: auto; }
+/* Moving, each circle is a ready picture; at rest it is redrawn sharp at its own size */
+[data-home]:not([data-home=""]):not(.lively) .card { will-change: auto; }
 
 /* The two empty corners hold the name, above, and the discipline, below */
 .labels { pointer-events: none; text-transform: uppercase; }
@@ -97,7 +96,7 @@ ul { list-style: none; padding: 0; }
 /* On a circle they move to its centre, set like an entry in a telephone book: a narrow column,
    letters and lines packed. The name sits on the middle line, the discipline hangs from it. */
 [data-home]:not([data-home=""]) .labels {
-    position: fixed; z-index: 150; top: var(--mid-y); left: var(--mid-x); width: min(var(--inner), 14.5em); translate: -50% 0;
+    position: fixed; z-index: 150; top: var(--mid-y); left: var(--mid-x); width: min(var(--inner), var(--most)); translate: -50% 0;
     font-size: max(.6875rem, min(max(.8125rem, 1em), var(--inner) / 9.5)); line-height: 1; letter-spacing: -.055em;
 }
 [data-home]:not([data-home=""]) .labels p {
