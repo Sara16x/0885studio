@@ -44,27 +44,24 @@ ul { list-style: none; padding: 0; }
 .logo { justify-self: start; }
 .logo svg { transform-box: border-box; transform-origin: 50% 50%; display: block; width: clamp(64px, 6vw, 120px); fill: var(--ink); }
 
-/* Pointing at a link: a red slab opens from that word to both ends of the bar.
-   It is the same bar in negative, so letters flip exactly where its edge passes. No fades. */
-.neg {
-    --ink: #fff;
-    position: absolute; inset: 0; display: grid; grid-template-columns: inherit; align-items: center;
-    padding: inherit; background: var(--red); color: #fff; pointer-events: none;
-    clip-path: inset(0 calc(100% - var(--from, 100%)) 0 var(--from, 100%));
-    transition: clip-path .42s cubic-bezier(.76, 0, .18, 1);
+/* Pointing at a link: a frame of the page's one stroke opens from the middle of the word, which rings
+   once, and slides on to the next word. No fades, no fills. */
+.top nav { position: relative; }
+.top .frame {
+    position: absolute; top: 50%; left: 0; height: 2.3em; margin-top: -1.15em; border: 1px solid var(--ink); pointer-events: none;
+    clip-path: inset(0 50%); transition: clip-path .3s cubic-bezier(.7, 0, .15, 1), left .3s cubic-bezier(.7, 0, .15, 1), width .3s cubic-bezier(.7, 0, .15, 1);
 }
-.neg.on { clip-path: inset(0); }
-.neg nav a { display: inline-block; transform-origin: 50% 50%; }
-.neg nav > a { transform-origin: calc(50% + .5em) 50%; }   /* it has room only on its left: this is the middle of the word */
-.neg nav a.hit { animation: word .5s .1s linear; }
+.top .frame.on { clip-path: inset(0); }
+.top nav > a { transform-origin: calc(50% + .5em) 50%; }   /* it has room only on its left: this is the middle of the word */
+.top nav a.hit { animation: word .5s linear; }
 @keyframes word {
     0%, 100% { transform: none; }
     14%, 42%, 70% { transform: scale(1.1) rotate(-3deg); }
     28%, 56%, 84% { transform: scale(1.1) rotate(3deg); }
 }
 .top nav a:focus-visible { outline-color: transparent; }
-@media (max-width: 700px) { .neg { display: none; } }
-@media (prefers-reduced-motion: reduce) { .neg { transition: none; } .neg nav a.hit { animation: none; } }
+@media (max-width: 700px) { .top .frame { display: none; } .top nav a.hit { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .top .frame { transition: none; } .top nav a.hit { animation: none; } }
 
 /* Without script: a plain centred column */
 .deck { padding-top: 7rem; }
@@ -153,7 +150,6 @@ ul { list-style: none; padding: 0; }
 
 /* White on red: page, bar and menus turn with it */
 [data-tone="red"] { --bg: var(--red); --ink: #fff; --k: #fff; --page: var(--red); --dark: var(--red); }
-[data-tone="red"] .neg { --ink: var(--red); background: #fff; color: var(--red); }
 
 @media (max-width: 1100px) { [data-home="book"] .book { columns: 4; } }
 @media (max-width: 900px) { [data-home="book"] .book { columns: 3; } }
@@ -163,6 +159,13 @@ ul { list-style: none; padding: 0; }
     .ad :is(strong, b) { font-size: 1.4em; }
     .line { padding-block: .32em .36em; }
 }
+/* The bar ends on the same stroke, drawn from left to right when it arrives */
+[data-home="book"] .top::after {
+    content: ""; position: absolute; inset: auto var(--edge) 0; height: 1px; background: var(--ink);
+    transform-origin: 0 50%; transition: transform .7s cubic-bezier(.7, 0, .15, 1);
+}
+[data-home="book"].bare .top::after { transform: scaleX(0); transition: none; }
+
 /* A thin last line. The other layouts fill the screen and have no end of page to put it at. */
 .foot {
     display: flex; justify-content: space-between; gap: 1em; margin-inline: var(--edge); padding-block: .3em max(.3em, env(safe-area-inset-bottom));
