@@ -1,5 +1,5 @@
-/* 0885studio: project page, on top of home.css. Only the photographs move: the index on the left and
-   the text on the right hold still while they pass, up to the very top of the screen. */
+/* 0885studio: project page, on top of home.css. Only the photographs move: the logo on the left
+   and the text on the right hold still while they pass, up to the very top of the screen. */
 .page, .page body { height: auto; overflow: visible; overscroll-behavior: auto; }
 .page body { line-height: 1.3; }
 html.page.js .foot { display: flex; }
@@ -15,9 +15,6 @@ html.page.js .foot { display: flex; }
 .photos { grid-area: 1 / 2 / 3 / 3; align-self: start; }
 .photos img { display: block; width: 100%; height: auto; }
 
-.index { grid-area: 1 / 1 / 3 / 2; position: sticky; top: 0; align-self: start; padding: var(--start) 1rem 1rem var(--edge); line-height: 1; text-transform: uppercase; }
-.index a { display: block; white-space: nowrap; width: fit-content; margin-left: -.3em; padding: .22em .3em .26em; }
-.index a:is(:hover, :focus-visible, [aria-current]) { background: var(--ink); color: var(--bg); outline: 0; }
 
 .about { grid-area: 1 / 3; position: sticky; top: 0; align-self: start; padding: var(--start) var(--edge) 0 var(--near); }
 .about header { margin-bottom: 2.4em; line-height: 1; }
@@ -32,14 +29,13 @@ html.page.js .foot { display: flex; }
 /* Pointing at them shows the project they lead to: a square at the pointer, at once. project.js places it */
 .turn a:is(:hover, :focus-visible) { background: var(--ink); color: var(--bg); outline: 0; }
 .turn { z-index: 10; }
-.turn img { display: none; position: fixed; top: 0; left: 0; width: min(17vw, 38svh); height: auto; aspect-ratio: 1; object-fit: cover; pointer-events: none; }
+.turn img { display: none; position: fixed; top: 0; left: 0; width: min(14vw, 31svh); height: auto; aspect-ratio: 1; object-fit: cover; pointer-events: none; }
 .turn img.on { display: block; }
 
-/* A tablet has no room for the index: photographs and text */
+/* A tablet has no room for the margin under the logo: photographs and text */
 @media (max-width: 1000px) {
     .page main { --start: 5rem; grid-template-columns: 52vw minmax(0, 1fr); }
     .page .top { background: var(--bg); }
-    .index { display: none; }
     .photos { grid-column: 1 / 2; padding: var(--start) 0 0; }
     .about, .turn { grid-column: 2; }
 }
@@ -54,10 +50,10 @@ html.page.js .foot { display: flex; }
 }
 
 /* Opening: once the first photograph is here, the page is printed as the directory is */
-.wait :is(.about, .photos, .index, .turn) { visibility: hidden; }
+.wait :is(.about, .photos, .turn) { visibility: hidden; }
 @media (prefers-reduced-motion: no-preference) {
     .page:not(.wait) .photos img:first-child { animation: down .8s cubic-bezier(.7, 0, .15, 1) backwards; }
-    .page:not(.wait) :is(.index li, .about > *) { animation: along .5s cubic-bezier(.7, 0, .15, 1) backwards; }
+    .page:not(.wait) .about > * { animation: along .5s cubic-bezier(.7, 0, .15, 1) backwards; }
     .page:not(.wait) .about > :nth-child(2) { animation-delay: .12s; }
     .page:not(.wait) .about > :nth-child(n + 3) { animation-delay: .24s; }
 }
