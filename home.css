@@ -17,7 +17,6 @@
 }
 
 * { box-sizing: border-box; margin: 0; }
-.red { --bg: var(--red); --ink: #fff; }
 html { background: var(--bg); }
 body { color: var(--ink); font: 500 clamp(.875rem, 1.15vw, 1.25rem)/1.3 "Red Hat Display", sans-serif; }
 a { color: inherit; text-decoration: none; }
@@ -64,13 +63,11 @@ ul { list-style: none; padding: 0; }
 .labels p { position: fixed; z-index: 150; left: var(--edge); top: clamp(4.2rem, 6vw, 7rem); max-width: 40vw; }
 .labels p:last-child { inset: auto var(--edge) max(var(--edge), env(safe-area-inset-bottom)) auto; text-align: right; text-wrap: balance; }
 
-.trial { position: fixed; z-index: 160; left: var(--edge); bottom: var(--edge); padding: .5rem .8rem; border: 0; background: #000; color: #fff; font: inherit; font-size: .8125rem; cursor: pointer; }
-
 /* Opening: the small 0885 rings in the middle while the projects load, then takes its place */
 .logo { transition: transform 1.2s cubic-bezier(.65, 0, .35, 1); }
 .loading .logo { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); transition: none; }
-.loading :is(.top nav, .burger, .labels, .trial) { opacity: 0; visibility: hidden; }
-:is(.top nav, .burger, .labels, .trial) { transition: opacity .8s .6s; }
+.loading :is(.top nav, .burger, .labels) { opacity: 0; visibility: hidden; }
+:is(.top nav, .burger, .labels) { transition: opacity .8s .6s; }
 /* Painted while still unseen, so that nothing has to be prepared during the movement */
 .deck { transition: opacity .5s; }
 .loading .deck { opacity: .001; pointer-events: none; }

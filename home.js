@@ -25,7 +25,7 @@
     document.body.append(labels);
     root.classList.add('js');
 
-    var pos = 0, target = 0, raised = -1, shown = -1, before = 0, running = false;
+    var pos = 0, target = 0, speed = 0, idle = 0, hold = null, moved = false, raised = -1, shown = -1, before = 0, running = false;
     var W, H, side, dx, dy, midY;
     var spread = 0, opening = 0, opened = false;     // 0: closed behind the logo, 1: filed
     var SCROLL = .55;               // screens of scrolling for each project
@@ -39,19 +39,19 @@
         midY = (H + bar) / 2;
     }
 
-    // Every project rests in place for a while, then gives way to the next
-    function rest(v) {
-        var i = Math.floor(v), t = Math.max(0, Math.min(1, (v - i - .25) / .5));
-        return i + t * t * (3 - 2 * t);
-    }
-    function depth(n) { return ((n - rest(pos) + total / 2) % total + total) % total - total / 2; }
+    function depth(n) { return ((n - pos + total / 2) % total + total) % total - total / 2; }
 
     function draw(now) {
         var dt = Math.min(.05, (now - before) / 1000 || .016), busy = false;
         before = now;
-        var ease = still.matches ? 1 : 1 - Math.exp(-dt * 14);
-        pos += (target - pos) * ease;
-        if (Math.abs(target - pos) < .0005) pos = target; else busy = true;
+        // A damped spring: it gathers speed and slows down without steps, and never overshoots
+        if (still.matches) { pos = target; speed = 0; }
+        else {
+            var w = hold ? 28 : 8, gap = pos - target, e = Math.exp(-w * dt), q = (speed + w * gap) * dt;
+            speed = (speed - w * q) * e;
+            pos = target + (gap + q) * e;
+        }
+        if (Math.abs(target - pos) < .0005 && Math.abs(speed) < .002) { pos = target; speed = 0; } else busy = true;
 
         if (opened && opening < 1) {
             // Counted in frames actually shown: a slow frame delays the movement, never skips it
@@ -70,9 +70,11 @@
             var x = W / 2 + d * dx * spread, y = midY - d * dy * spread - lift[n] * side * .2;
             var fx = W / 2 + d * dx, fy = midY - d * dy;    // where it will rest
             var hide = fx < -side || fx > W + side || fy < -side || fy > H + side;
-            c.style.visibility = hide ? 'hidden' : '';
+            if (c.hiddenNow !== hide) { c.hiddenNow = hide; c.style.visibility = hide ? 'hidden' : ''; }
             if (hide) return;
-            c.style.zIndex = Math.round(100 - d * 4);
+            // The order changes only when a card goes round the loop, not at every frame
+            var z = 100000 - Math.round(pos + d);
+            if (c.order !== z) { c.order = z; c.style.zIndex = z; }
             c.style.transform = 'translate3d(' + (x - side / 2).toFixed(2) + 'px,' + (y - side / 2).toFixed(2) + 'px,0) scale(' +
                 (.5 + spread / 2).toFixed(4) + ') skewY(12deg)';
         });
@@ -87,6 +89,15 @@
         if (busy) requestAnimationFrame(draw);
     }
     function wake() { if (!running) { running = true; before = 0; requestAnimationFrame(draw); } }
+
+    // Every movement goes through here; when it ends, the nearest project settles in the middle
+    function travel(by) {
+        target += by;
+        raised = -1;
+        clearTimeout(idle);
+        idle = setTimeout(function () { if (!hold) { target = Math.round(target); wake(); } }, 180);
+        wake();
+    }
 
     // Phone menu
     var burger = document.querySelector('.burger'), menu = document.getElementById('menu');
@@ -108,12 +119,10 @@
         var d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
         if (e.deltaMode === 1) d *= 32;
         if (e.deltaMode === 2) d *= H;
-        target += d / (H * SCROLL);
-        wake();
+        travel(d / (H * SCROLL));
     }, { passive: false });
 
     // Finger: swipe up for the next project, like scrolling a page
-    var hold = null, moved = false;
     deck.addEventListener('pointerdown', function (e) {
         moved = false;
         if (e.pointerType === 'mouse') return;
@@ -125,14 +134,15 @@
         var dy = e.clientY - hold.y, dt = Math.max(1, e.timeStamp - hold.t);
         if (!moved && Math.abs(dy) < 6) return;
         if (!moved) { moved = true; raised = -1; }
-        target -= dy / (H * SCROLL);
+        travel(-dy / (H * SCROLL));
         hold.v = .7 * dy / dt + .3 * hold.v;
         hold.y = e.clientY; hold.t = e.timeStamp;
         wake();
     });
     function release(e) {
-        if (hold && moved && e.timeStamp - hold.t < 80) { target -= hold.v * 450 / (H * SCROLL); wake(); }
+        var flick = hold && moved && e.timeStamp - hold.t < 80 ? -hold.v * 450 / (H * SCROLL) : 0, was = hold && moved;
         hold = null;
+        if (was) travel(flick);
     }
     addEventListener('pointerup', release);
     addEventListener('pointercancel', release);
@@ -141,13 +151,14 @@
         var step = { ArrowDown: 1, ArrowRight: 1, PageDown: 4, ArrowUp: -1, ArrowLeft: -1, PageUp: -4 }[e.key];
         if (!step || root.classList.contains('open') || e.altKey || e.ctrlKey || e.metaKey) return;
         e.preventDefault();
-        target = Math.round(target) + step;
-        wake();
+        target = Math.round(target);
+        travel(step);
     });
 
     // Pointing at a card raises it and names it. On touch: first tap raises, second opens.
     deck.addEventListener('pointermove', function (e) {
-        if (e.pointerType !== 'mouse') return;
+        // Not while things move: cards passing under a resting pointer must not jump
+        if (e.pointerType !== 'mouse' || Math.abs(target - pos) > .02 || !(e.movementX || e.movementY)) return;
         var c = e.target.closest('.card'), n = c ? cards.indexOf(c) : -1;
         if (n !== raised) { raised = n; wake(); }
     });
@@ -163,7 +174,7 @@
         a.addEventListener('focus', function () {
             if (!a.matches(':focus-visible')) return;
             raised = n;
-            target = Math.round(rest(pos) + depth(n));
+            target = Math.round(pos + depth(n));
             wake();
         });
         a.addEventListener('blur', function () { if (raised === n) { raised = -1; wake(); } });
@@ -201,6 +212,4 @@
         opened = true;
         wake();
     });
-
-    document.querySelector('.trial').addEventListener('click', function () { root.classList.toggle('red'); });
 }());
