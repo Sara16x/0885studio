@@ -153,8 +153,9 @@
         wake();
     }
 
-    // The directory. Disciplines are the headings, in alphabetical order; a project is listed under each
-    // of its own, and has one advertisement, under the first.
+    // The directory. A project is listed under each heading of its data-under, and has one
+    // advertisement, under the first of them.
+    var HEADINGS = ['AI exploration', 'Art direction', 'Visual design', 'Editorial design', 'Pack design', 'Motion', 'Brand identity'];
     var pages = null;
     function directory() {
         if (pages) return;
@@ -171,11 +172,7 @@
         originals.forEach(function (c, n) {
             var about = c.querySelector('p').textContent, m = about.match(/^(.*), (\d{4})$/) || [0, about, ''];
             var p = { n: n, name: c.querySelector('h2').textContent, about: m[1], year: m[2], href: c.querySelector('a').href, img: c.querySelector('img') };
-            p.under = p.about.split(/, | & /);
-            p.under.forEach(function (d, k) {
-                var h = headings[d.toLowerCase()] = headings[d.toLowerCase()] || { name: d, list: [] };
-                h.list.push({ p: p, ad: !k });
-            });
+            c.dataset.under.split(', ').forEach(function (d, k) { (headings[d] = headings[d] || []).push({ p: p, ad: !k }); });
         });
         function link(p, name) {
             var a = add('a', name);
@@ -184,16 +181,17 @@
             a.classList.add('k' + p.n % 3);
             return a;
         }
-        Object.keys(headings).sort().forEach(function (key) {
-            var h = headings[key];
-            add('h2', 'heading').textContent = h.name;
-            h.list.sort(function (a, b) { return a.p.name.localeCompare(b.p.name); });
-            h.list.forEach(function (o) {
+        HEADINGS.forEach(function (title) {
+            var list = headings[title];
+            if (!list) return;
+            add('h2', 'heading').textContent = title;
+            list.sort(function (a, b) { return a.p.name.localeCompare(b.p.name); });
+            list.forEach(function (o) {
                 var a = link(o.p, 'line'), row = add('span', 'row', a);
                 text('span', o.p.name, row); text('span', o.p.year, row);
-                if (o.p.under.length > 1) add('small', '', a).textContent = o.p.about;
+                if (o.p.about.toLowerCase() !== title.toLowerCase()) add('small', '', a).textContent = o.p.about;
             });
-            h.list.forEach(function (o) {
+            list.forEach(function (o) {
                 if (!o.ad) return;
                 var a = link(o.p, 'ad'), pic = add('span', 'ink', a), img = pic.appendChild(o.p.img.cloneNode());
                 img.sizes = '(max-width: 700px) 92vw, 20vw';
