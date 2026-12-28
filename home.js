@@ -1,6 +1,6 @@
 // 0885studio: home. An endless archive of projects, moved by wheel, finger or arrows.
 // <html data-home> chooses how they are laid out: nothing = filed on a diagonal,
-// "dial" = in the holes of a telephone dial, "ring" = round, on a circle, growing towards the front.
+// "dial" = in the holes of a telephone dial, "ring" = round, on a circle, all of one size.
 (function () {
     'use strict';
     var root = document.documentElement;
@@ -43,7 +43,6 @@
     var SCROLL = .55;               // screens of scrolling for each project
     var layout = root.dataset.home || '', round = !!layout, loop = round ? count : total;
     var R, cx, dialled = null;
-    var SMALL = .42;                // ring: the farthest circle, against the front one
     var STEP = 2 * Math.PI / count, REST = Math.PI / 4;     // the chosen hole rests at half past four, by the stop
 
     function measure() {
@@ -56,9 +55,8 @@
             root.style.setProperty('--d', D + 'px');
         }
         if (layout === 'ring') {
-            size = Math.min(W * .4, room * .36);
-            R = Math.min(W * .33, room * .385);       // as wide as fits without touching the bar
-            cx = W / 2 - size * (1 - SMALL) / 4;
+            R = Math.min(W * .375, room * .385);     // as wide as fits without touching the bar
+            size = R * .5;                          // twelve in a circle, nearly touching
         }
         if (size) root.style.setProperty('--s', size + 'px'); else root.style.removeProperty('--s');
         side = cards[0].offsetWidth;
@@ -106,8 +104,8 @@
                 if (c.hiddenNow) { c.hiddenNow = false; c.style.visibility = ''; }
                 // Clockwise, as a dial turns; while opening it also unwinds into place
                 var angle = (layout === 'dial' ? REST : 0) - d * STEP - (1 - spread) * 3;
-                var close = layout === 'dial' ? 1 + lift[n] * .1 : SMALL + (1 - SMALL) * Math.pow((1 + Math.cos(d * STEP)) / 2, 1.7);
-                var far = R * spread * (layout === 'dial' ? 1 : 1 + lift[n] * .12);
+                var close = 1 + lift[n] * .1;
+                var far = R * spread;
                 var top = Math.round(1000 - Math.abs(d) * 20);
                 if (c.order !== top) { c.order = top; c.style.zIndex = top; }
                 c.style.transform = 'translate3d(' + (W / 2 + (cx - W / 2) * spread + far * Math.cos(angle) - side / 2).toFixed(2) + 'px,' +
