@@ -92,6 +92,17 @@ ul { list-style: none; padding: 0; }
 .labels p { position: fixed; z-index: 150; left: var(--edge); top: clamp(4.2rem, 6vw, 7rem); max-width: 40vw; }
 .labels p:last-child { inset: auto var(--edge) max(var(--edge), env(safe-area-inset-bottom)) auto; text-align: right; text-wrap: balance; }
 
+/* On a circle they move to its centre: the name above the middle line, the discipline under it,
+   so neither shifts when the other takes more lines */
+[data-home]:not([data-home=""]) .labels p {
+    inset: auto auto calc(100% - var(--mid-y) + .1em) calc(var(--mid-x) - var(--inner) / 2);
+    width: var(--inner); max-width: none; text-align: center; text-wrap: balance;
+}
+[data-home]:not([data-home=""]) .labels p:last-child {
+    inset: calc(var(--mid-y) + .3em) auto auto calc(var(--mid-x) - var(--inner) / 2);
+    font-size: max(.6875rem, .82em); text-transform: none;
+}
+
 /* Opening, in order: 0885 rings in the middle and goes; the projects open; then logo, menu
    and captions rise together, one gesture running from left to right. No fades. */
 .loading .logo { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); }

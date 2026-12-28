@@ -54,6 +54,13 @@
         dx = W * (tall ? .13 : .108);
         dy = H * (tall ? .098 : .145);
         midY = (H + bar) / 2;
+        if (round) {
+            // Name and discipline sit in the free space inside the circle
+            var inner = 2 * R - size * (layout === 'ring' ? 1 : (1 + SMALL) / 2);
+            root.style.setProperty('--mid-x', cx - (layout === 'ring' ? 0 : size * (1 - SMALL) / 4) + 'px');
+            root.style.setProperty('--mid-y', midY + 'px');
+            root.style.setProperty('--inner', inner * .86 + 'px');
+        }
     }
 
     function depth(n) { return ((n - pos + loop / 2) % loop + loop) % loop - loop / 2; }
