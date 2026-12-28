@@ -115,8 +115,8 @@ ul { list-style: none; padding: 0; }
 [data-home]:not([data-home=""], [data-home="book"]) .labels p:last-child { inset: .1em 0 auto; text-align: left; text-wrap: wrap; }
 
 /* The directory: columns, headings on a bar, lines, and advertisements printed in one ink.
-   One stroke everywhere, square corners. data-tone: nothing = red on white, "red" = white on red,
-   "three" = red, violet and black on white. --k is the ink of a block; --dark, if set, that of its picture. */
+   One stroke everywhere, square corners. data-tone: nothing = red on white, "red" = white on red.
+   --k is the ink of a block; --dark, if set, that of its picture. */
 .book { display: none; }
 [data-home="book"] { --k: var(--red); --page: #fff; --stroke: 1px solid; }
 [data-home="book"], [data-home="book"] body { height: auto; overflow: visible; overscroll-behavior: auto; }
@@ -139,7 +139,6 @@ ul { list-style: none; padding: 0; }
 .row span:last-child { order: 2; font-variant-numeric: tabular-nums; }
 .line small { display: block; padding: .1em 1.6em 0 .8em; font-size: max(.6875rem, .85em); letter-spacing: -.045em; }
 .line.hit, .line:is(:focus-visible, :active) { background: var(--k); color: var(--page); }
-.line.hit .row span:last-child { color: inherit; }
 
 .ad { margin-block: .7em .9em; border: var(--stroke) var(--k); color: var(--k); }
 .ink { display: block; background: var(--dark, var(--k)); }
@@ -158,13 +157,6 @@ ul { list-style: none; padding: 0; }
 /* White on red: page, bar and menus turn with it */
 [data-tone="red"] { --bg: var(--red); --ink: #fff; --k: #fff; --page: var(--red); --dark: var(--red); }
 [data-tone="red"] .neg { --ink: var(--red); background: #fff; color: var(--red); }
-
-/* Three inks on white: headings red, lines black with violet numbers, advertisements in turn */
-[data-tone="three"] .book { --black: #000; color: var(--black); column-rule-color: var(--black); }
-[data-tone="three"] .line { --k: var(--black); }
-[data-tone="three"] .line:not(.hit, :focus-visible, :active) .row span:last-child { color: var(--violet); }
-[data-tone="three"] .k1 { --k: var(--violet); }
-[data-tone="three"] .k2 { --k: var(--black); }
 
 @media (max-width: 1100px) { [data-home="book"] .book { columns: 4; } }
 @media (max-width: 900px) { [data-home="book"] .book { columns: 3; } }

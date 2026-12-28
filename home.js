@@ -178,7 +178,6 @@
             var a = add('a', name);
             a.href = p.href;
             a.dataset.p = p.n;
-            a.classList.add('k' + p.n % 3);
             return a;
         }
         HEADINGS.forEach(function (title) {
@@ -199,7 +198,7 @@
                 text('strong', o.p.name, copy); text('b', o.p.year, copy); text('span', o.p.about, copy);
             });
         });
-        var ring = add('a', 'ad house k1');
+        var ring = add('a', 'ad house');
         ring.href = menu.querySelector('a[href^="mailto:"]').href;
         ring.append(document.querySelector('.logo svg').cloneNode(true));
         text('strong', 'Ring 0885', ring);
