@@ -27,7 +27,6 @@ html.page.js .foot { display: flex; }
 .turn { grid-area: 2 / 3; position: sticky; bottom: 0; align-self: end; display: flex; justify-content: space-between; padding: 1rem var(--edge) 1rem var(--near); line-height: 1; text-transform: uppercase; }
 .turn a { margin-inline: -.3em; padding: .22em .3em .26em; }
 /* Pointing at them shows the project they lead to: a square at the pointer, at once. project.js places it */
-.turn a:is(:hover, :focus-visible) { background: var(--ink); color: var(--bg); outline: 0; }
 .turn { z-index: 10; }
 .turn img { display: none; position: fixed; top: 0; left: 0; width: min(14vw, 31svh); height: auto; aspect-ratio: 1; object-fit: cover; pointer-events: none; }
 .turn img.on { display: block; }
