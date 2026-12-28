@@ -34,8 +34,8 @@
         W = innerWidth; H = innerHeight;
         side = cards[0].offsetWidth;
         var tall = H > W, bar = document.querySelector('.top').offsetHeight;
-        dx = W * (tall ? .105 : .088);
-        dy = H * (tall ? .078 : .118);
+        dx = W * (tall ? .13 : .108);
+        dy = H * (tall ? .098 : .145);
         midY = (H + bar) / 2;
     }
 
