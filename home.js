@@ -1,4 +1,6 @@
 // 0885studio: home. An endless archive of projects, moved by wheel, finger or arrows.
+// <html data-home> chooses how they are laid out: nothing = filed on a diagonal,
+// "dial" = in the holes of a telephone dial, "ring" = on a circle, growing towards the front.
 (function () {
     'use strict';
     var root = document.documentElement;
@@ -18,6 +20,16 @@
     var total = cards.length;
     var lift = cards.map(function () { return 0; });
 
+    // The telephone: plate, finger stop, and in the middle the project that was dialled
+    var plate = document.createElement('li'), core = document.createElement('li'), stop = document.createElement('li');
+    plate.className = 'plate'; core.className = 'core'; stop.className = 'stop';
+    [plate, core, stop].forEach(function (e) { e.setAttribute('aria-hidden', 'true'); });
+    core.innerHTML = '<a tabindex="-1"></a>';
+    stop.innerHTML = '<svg viewBox="0 0 100 24"><path d="M100 1H70C48 1 24 6 4 11a4 4 0 0 0 0 7C22 17 46 16 64 23h36z"/></svg>';
+    var faces = originals.map(function (c) { return core.firstChild.appendChild(c.querySelector('img').cloneNode()); });
+    faces.forEach(function (f) { f.alt = ''; });
+    deck.append(plate, core, stop);
+
     var labels = document.createElement('div');
     labels.className = 'labels';
     labels.setAttribute('aria-hidden', 'true');
@@ -29,17 +41,33 @@
     var W, H, side, dx, dy, midY;
     var spread = 0, opening = 0, opened = false;     // 0: closed behind the logo, 1: filed
     var SCROLL = .55;               // screens of scrolling for each project
+    var layout = root.dataset.home || '', round = !!layout, loop = round ? count : total;
+    var R, cx, dialled = null;
+    var STEP = 2 * Math.PI / count, REST = Math.PI / 4;     // the chosen hole rests at half past four, by the stop
 
     function measure() {
         W = innerWidth; H = innerHeight;
+        var tall = H > W, bar = document.querySelector('.top').offsetHeight, room = H - bar, size = 0;
+        cx = W / 2;
+        if (layout === 'dial') {
+            var D = Math.min(W * .94, room * .94);
+            R = D * .405; size = D * .178;
+            root.style.setProperty('--d', D + 'px');
+        }
+        if (layout === 'ring') {
+            size = Math.min(W * .58, room * .56);
+            R = Math.min(W * .34, room * .36);
+            cx = W / 2 - size / 4;
+        }
+        if (size) root.style.setProperty('--s', size + 'px'); else root.style.removeProperty('--s');
         side = cards[0].offsetWidth;
-        var tall = H > W, bar = document.querySelector('.top').offsetHeight;
         dx = W * (tall ? .13 : .108);
         dy = H * (tall ? .098 : .145);
         midY = (H + bar) / 2;
+        root.style.setProperty('--bar', bar + 'px');
     }
 
-    function depth(n) { return ((n - pos + total / 2) % total + total) % total - total / 2; }
+    function depth(n) { return ((n - pos + loop / 2) % loop + loop) % loop - loop / 2; }
 
     function draw(now) {
         var dt = Math.min(.05, (now - before) / 1000 || .016), busy = false;
@@ -62,12 +90,29 @@
             if (t > .92) root.classList.remove('bare');     // the projects have all but landed
         }
 
+        if (layout === 'dial') {
+            plate.style.transform = core.style.transform = 'translate(-50%,-50%) scale(' + spread.toFixed(4) + ')';
+            stop.style.transform = 'rotate(' + (REST + STEP / 2) + 'rad) translateX(' + (100 * (1 - spread)).toFixed(2) + 'vmax)';
+        }
         var front = 0, near = Infinity;
         cards.forEach(function (c, n) {
+            if (n >= loop) { if (!c.hiddenNow) { c.hiddenNow = true; c.style.visibility = 'hidden'; } return; }
             var d = depth(n), up = n === raised ? 1 : 0;
             lift[n] += (up - lift[n]) * (still.matches ? 1 : 1 - Math.exp(-dt * 9));
             if (Math.abs(up - lift[n]) < .002) lift[n] = up; else busy = true;
             if (Math.abs(d) < near) { near = Math.abs(d); front = n; }
+            if (round) {
+                if (c.hiddenNow) { c.hiddenNow = false; c.style.visibility = ''; }
+                // Clockwise, as a dial turns; while opening it also unwinds into place
+                var angle = (layout === 'dial' ? REST : 0) - d * STEP - (1 - spread) * 3;
+                var close = layout === 'dial' ? 1 + lift[n] * .1 : .07 + .93 * Math.pow((1 + Math.cos(d * STEP)) / 2, 1.7);
+                var far = R * spread * (layout === 'dial' ? 1 : 1 + lift[n] * .12);
+                var top = Math.round(1000 - Math.abs(d) * 20);
+                if (c.order !== top) { c.order = top; c.style.zIndex = top; }
+                c.style.transform = 'translate3d(' + (cx + far * Math.cos(angle) - side / 2).toFixed(2) + 'px,' +
+                    (midY + far * Math.sin(angle) - side / 2).toFixed(2) + 'px,0) scale(' + (close * (.3 + .7 * spread)).toFixed(4) + ')';
+                return;
+            }
             var x = W / 2 + d * dx * spread, y = midY - d * dy * spread - lift[n] * side * .2;
             var fx = W / 2 + d * dx, fy = midY - d * dy;    // where it will rest
             var hide = fx < -side || fx > W + side || fy < -side || fy > H + side;
@@ -82,10 +127,14 @@
 
         var name = (raised < 0 ? front : raised) % count;
         if (name !== shown) {
+            if (shown >= 0) faces[shown].classList.remove('on');
+            faces[name].classList.add('on');
+            core.firstChild.href = cards[name].querySelector('a').href;
             shown = name;
             labels.children[0].textContent = cards[name].querySelector('h2').textContent;
             labels.children[1].textContent = cards[name].querySelector('p').textContent;
         }
+        if (dialled && Math.abs(target - pos) < .03) { location.href = dialled; dialled = null; }
         running = busy;
         if (busy) requestAnimationFrame(draw);
     }
@@ -95,6 +144,7 @@
     function travel(by) {
         target += by;
         raised = -1;
+        dialled = null;
         clearTimeout(idle);
         idle = setTimeout(function () { if (!hold) { target = Math.round(target); wake(); } }, 180);
         wake();
@@ -157,30 +207,33 @@
         var d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
         if (e.deltaMode === 1) d *= 32;
         if (e.deltaMode === 2) d *= H;
-        travel(d / (H * SCROLL));
+        travel(d / (H * (round ? .25 : SCROLL)));
     }, { passive: false });
 
-    // Finger: swipe up for the next project, like scrolling a page
+    // Finger: swipe up for the next project, like scrolling a page. Round layouts turn with the
+    // finger, or the mouse, around their centre.
     deck.addEventListener('pointerdown', function (e) {
         moved = false;
-        if (e.pointerType === 'mouse') return;
+        if (e.button || e.pointerType === 'mouse' && !round) return;
         hold = { y: e.clientY, x: e.clientX, t: e.timeStamp, v: 0 };
-        target = pos;
+        if (dialled === null) target = pos;
     });
     addEventListener('pointermove', function (e) {
         if (!hold) return;
-        var dy = e.clientY - hold.y, dt = Math.max(1, e.timeStamp - hold.t);
-        if (!moved && Math.abs(dy) < 6) return;
-        if (!moved) { moved = true; raised = -1; }
-        travel(-dy / (H * SCROLL));
-        hold.v = .7 * dy / dt + .3 * hold.v;
-        hold.y = e.clientY; hold.t = e.timeStamp;
-        wake();
+        var mx = e.clientX - hold.x, my = e.clientY - hold.y, dt = Math.max(1, e.timeStamp - hold.t);
+        if (!moved && (round ? Math.hypot(mx, my) : Math.abs(my)) < 6) return;
+        moved = true;
+        var px = hold.x - cx, py = hold.y - midY, reach = Math.max(Math.hypot(px, py), R * .6);
+        var by = round ? (px * my - py * mx) / (reach * reach) / STEP : -my / (H * SCROLL);
+        travel(by);
+        hold.v = .7 * by / dt + .3 * hold.v;
+        hold.y = e.clientY; hold.x = e.clientX; hold.t = e.timeStamp;
     });
     function release(e) {
-        var flick = hold && moved && e.timeStamp - hold.t < 80 ? -hold.v * 450 / (H * SCROLL) : 0, was = hold && moved;
+        var was = hold && moved, flick = was && e.timeStamp - hold.t < 80 ? hold.v * 450 : 0, held = !!hold;
         hold = null;
         if (was) travel(flick);
+        else if (held && !dialled) { target = Math.round(target); wake(); }
     }
     addEventListener('pointerup', release);
     addEventListener('pointercancel', release);
@@ -206,6 +259,16 @@
         a.addEventListener('pointerdown', function (e) { touch = e.pointerType !== 'mouse'; });
         a.addEventListener('click', function (e) {
             if (moved) { e.preventDefault(); return; }
+            if (layout === 'dial' && e.detail && !(e.ctrlKey || e.metaKey || e.shiftKey)) {
+                // Dial it: the hole runs clockwise to the stop, then the project opens
+                var by = Math.round(((depth(n) - (target - pos)) % count + count) % count) % count;
+                if (!by) return;
+                e.preventDefault();
+                target = Math.round(target);
+                travel(by);
+                if (!touch) dialled = a.href;
+                return;
+            }
             if (touch && raised !== n) { e.preventDefault(); raised = n; wake(); }
         });
         a.addEventListener('dragstart', function (e) { e.preventDefault(); });
@@ -217,6 +280,9 @@
         });
         a.addEventListener('blur', function () { if (raised === n) { raised = -1; wake(); } });
     });
+
+    core.firstChild.addEventListener('click', function (e) { if (moved) e.preventDefault(); });
+    core.firstChild.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
     addEventListener('resize', function () { measure(); wake(); });
     measure();
@@ -242,13 +308,28 @@
         return at < 780 ? wait(790 - at) : null;
     }
     function frames() { return new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); }); }
-    Promise.all([Promise.race([covers, wait(8000)]), wait(seen || still.matches ? 0 : 1700)]).then(frames).then(silence).then(function () {
-        root.classList.add('leaving');
-        return wait(still.matches ? 0 : 340);
-    }).then(function () {
-        root.classList.remove('loading', 'leaving');
+    function start() {
+        Promise.all([Promise.race([covers, wait(8000)]), wait(seen || still.matches ? 0 : 1700)]).then(frames).then(silence).then(function () {
+            root.classList.add('leaving');
+            return wait(still.matches ? 0 : 340);
+        }).then(function () {
+            root.classList.remove('loading', 'leaving');
+            measure();
+            opened = true;
+            wake();
+        });
+    }
+    start();
+
+    // Change of layout without leaving the page
+    addEventListener('home', function (e) {
+        if (!opened || opening < 1) return;
+        layout = e.detail; round = !!layout; loop = round ? count : total;
+        root.dataset.home = layout;
+        opened = false; opening = spread = pos = target = speed = 0; raised = -1; seen = true; dialled = null;
+        root.classList.add('loading', 'bare');
         measure();
-        opened = true;
         wake();
+        start();
     });
 }());

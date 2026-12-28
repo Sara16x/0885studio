@@ -79,6 +79,20 @@ ul { list-style: none; padding: 0; }
 .js .card :is(h2, p) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .card img { -webkit-user-drag: none; }
 
+/* A telephone dial: red plate, projects in the holes, the chosen one in the middle */
+.plate, .core, .stop { display: none; }
+[data-home="dial"] :is(.plate, .core, .stop) { display: block; position: absolute; left: 50%; top: calc(50% + var(--bar, 0px) / 2); }
+[data-home="dial"] :is(.plate, .core, .card, .cover) { border-radius: 50%; }
+.plate { width: var(--d); height: var(--d); background: var(--red); }
+.core { z-index: 1100; width: calc(var(--d) * .57); height: calc(var(--d) * .57); overflow: hidden; }
+.core a, .core img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.core img:not(.on) { visibility: hidden; }
+.stop { z-index: 1200; width: 0; height: 0; pointer-events: none; }
+.stop svg { position: absolute; left: calc(var(--d) * .345); width: calc(var(--d) * .19); translate: 0 -50%; fill: var(--violet); }
+[data-home="dial"] .cover { overflow: hidden; }
+:is([data-home="dial"], [data-home="ring"]) .deck { cursor: grab; }
+:is([data-home="dial"], [data-home="ring"]) .deck:active { cursor: grabbing; }
+
 /* The two empty corners hold the name, above, and the discipline, below */
 .labels { pointer-events: none; text-transform: uppercase; }
 .labels p { position: fixed; z-index: 150; left: var(--edge); top: clamp(4.2rem, 6vw, 7rem); max-width: 40vw; }
