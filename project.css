@@ -1,0 +1,59 @@
+/* 0885studio: project page, on top of home.css. Only the photographs move: the index on the left and
+   the text on the right hold still while they pass, up to the very top of the screen. */
+.page, .page body { height: auto; overflow: visible; overscroll-behavior: auto; }
+.page body { line-height: 1.3; }
+html.page.js .foot { display: flex; }
+.page.open { overflow: hidden; }
+
+.page main { --start: clamp(5rem, 6.4vw, 7.6rem); display: grid; grid-template-columns: 15vw 40vw minmax(0, 1fr); letter-spacing: var(--tight); }
+.project { display: contents; }
+.page .top { background: none; pointer-events: none; }
+.page .top a { pointer-events: auto; }
+
+.photos { grid-area: 1 / 2 / 3 / 3; display: grid; gap: .6rem; align-content: start; }
+.photos img { display: block; width: 100%; height: auto; }
+
+.index { grid-area: 1 / 1 / 3 / 2; position: sticky; top: 0; align-self: start; padding: var(--start) 1rem 1rem var(--edge); line-height: 1; text-transform: uppercase; }
+.index a { display: block; white-space: nowrap; width: fit-content; margin-left: -.3em; padding: .22em .3em .26em; }
+.index a:is(:hover, :focus-visible, [aria-current]) { background: var(--ink); color: var(--bg); outline: 0; }
+
+.about { grid-area: 1 / 3; position: sticky; top: 0; align-self: start; padding: var(--start) var(--edge) 0 clamp(1.5rem, 2.6vw, 3rem); }
+.about header { margin-bottom: 2.4em; line-height: 1; }
+.about .row { font-size: 1.5em; font-weight: 700; }
+.about h1 { font: inherit; }
+.about header p { padding-top: .35em; }
+.about > p { max-width: 31em; font-size: 1.1em; letter-spacing: -.035em; text-wrap: pretty; }
+.about h2 { margin: 2em 0 .35em; font: inherit; font-weight: 700; line-height: 1; text-transform: uppercase; }
+
+.turn { grid-area: 2 / 3; position: sticky; bottom: 0; align-self: end; display: flex; justify-content: space-between; padding: 1rem var(--edge) 1rem clamp(1.5rem, 2.6vw, 3rem); line-height: 1; text-transform: uppercase; }
+.turn a { margin-inline: -.3em; padding: .22em .3em .26em; }
+.turn a:is(:hover, :focus-visible) { background: var(--ink); color: var(--bg); outline: 0; }
+
+/* A tablet has no room for the index: photographs and text */
+@media (max-width: 1000px) {
+    .page main { --start: 5rem; grid-template-columns: 52vw minmax(0, 1fr); }
+    .page .top { background: var(--bg); }
+    .index { display: none; }
+    .photos { grid-column: 1 / 2; padding: var(--start) 0 0 var(--edge); }
+    .about, .turn { grid-column: 2; }
+}
+/* A phone reads from top to bottom */
+@media (max-width: 700px) {
+    .page main { display: block; padding-top: 4.4rem; font-size: .875rem; }
+    .page .top :is(a, button) { pointer-events: auto; }
+    .about { position: static; padding: 0 var(--edge) 2rem; }
+    .about header { margin-bottom: 1.6em; }
+    .photos { gap: .4rem; padding: 0; }
+    .turn { position: static; padding: 1.2rem var(--edge); }
+}
+
+/* Opening: once the first photograph is here, the page is printed as the directory is */
+.wait :is(.about, .photos, .index, .turn) { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+    .page:not(.wait) .photos img:first-child { animation: down .8s cubic-bezier(.7, 0, .15, 1) backwards; }
+    .page:not(.wait) :is(.index li, .about > *) { animation: along .5s cubic-bezier(.7, 0, .15, 1) backwards; }
+    .page:not(.wait) .about > :nth-child(2) { animation-delay: .12s; }
+    .page:not(.wait) .about > :nth-child(n + 3) { animation-delay: .24s; }
+}
+@keyframes down { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+@keyframes along { from { clip-path: inset(0 100% 0 -1em); } to { clip-path: inset(0 -1em); } }
