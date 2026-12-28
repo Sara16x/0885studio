@@ -81,11 +81,11 @@ ul { list-style: none; padding: 0; }
 .card img { -webkit-user-drag: none; }
 
 /* Projects on a circle, like the holes of a telephone dial */
-[data-home]:not([data-home=""]) :is(.card, .card a, .cover, .cover img) { border-radius: 50%; }
-[data-home]:not([data-home=""]) .deck { cursor: grab; }
-[data-home]:not([data-home=""]) .deck:active { cursor: grabbing; }
+[data-home]:not([data-home=""], [data-home="book"]) :is(.card, .card a, .cover, .cover img) { border-radius: 50%; }
+[data-home]:not([data-home=""], [data-home="book"]) .deck { cursor: grab; }
+[data-home]:not([data-home=""], [data-home="book"]) .deck:active { cursor: grabbing; }
 /* Moving, each circle is a ready picture; at rest it is redrawn sharp at its own size */
-[data-home]:not([data-home=""]):not(.lively) .card { will-change: auto; }
+[data-home]:not([data-home=""], [data-home="book"]):not(.lively) .card { will-change: auto; }
 
 /* Captions read like an entry in a telephone book: name, dots, the year as its number; the
    discipline smaller. In the archive they take the two empty corners. */
@@ -107,12 +107,66 @@ ul { list-style: none; padding: 0; }
 
 /* On a circle they move to its centre (on phones, under it) in one narrow column.
    The name sits on the middle line, the discipline hangs from it. */
-[data-home]:not([data-home=""]) .labels {
+[data-home]:not([data-home=""], [data-home="book"]) .labels {
     position: fixed; z-index: 150; top: var(--mid-y); left: var(--mid-x); width: min(var(--inner), var(--most)); translate: -50% 0;
     font-size: max(.6875rem, min(max(.8125rem, 1em), var(--inner) / 9.5));
 }
-[data-home]:not([data-home=""]) .labels p { position: absolute; inset: auto 0 0; width: auto; max-width: none; }
-[data-home]:not([data-home=""]) .labels p:last-child { inset: .1em 0 auto; text-align: left; text-wrap: wrap; }
+[data-home]:not([data-home=""], [data-home="book"]) .labels p { position: absolute; inset: auto 0 0; width: auto; max-width: none; }
+[data-home]:not([data-home=""], [data-home="book"]) .labels p:last-child { inset: .1em 0 auto; text-align: left; text-wrap: wrap; }
+
+/* The directory: columns, headings on a red bar, lines, and advertisements printed in one ink.
+   Pointing at a project turns its lines to negative and its picture to colour, at once. */
+.book { display: none; }
+[data-home="book"], [data-home="book"] body { height: auto; overflow: visible; overscroll-behavior: auto; }
+[data-home="book"].open { overflow: hidden; }
+[data-home="book"] :is(.deck, .labels) { display: none; }
+[data-home="book"] .book {
+    display: block; columns: 5; column-gap: 1.1rem; column-rule: 1px solid var(--red);
+    padding: clamp(4.4rem, 6.2vw, 7.6rem) var(--edge) 6rem; font-size: clamp(.75rem, .9vw, 1rem); line-height: 1; letter-spacing: var(--tight);
+}
+.book > * { break-inside: avoid; margin-bottom: .55em; }
+.heading { break-after: avoid; padding: .3em .4em .32em; background: var(--red); color: #fff; font: inherit; font-weight: 700; text-align: center; text-transform: uppercase; }
+.heading:not(:first-child) { margin-top: 1.1em; }
+.line, .ad, .copy { display: block; }
+.line { margin-bottom: .1em; padding: .14em .2em .18em; }
+.row { display: flex; align-items: last baseline; text-transform: uppercase; }
+.row::before {
+    content: ""; order: 1; flex: 1 0 .35em; height: 2px; margin-inline: .2em .25em;
+    background: radial-gradient(circle, currentColor .65px, transparent 1px) right / 4px 2px repeat-x;
+}
+.row span:last-child { order: 2; font-variant-numeric: tabular-nums; }
+.line small { display: block; padding: .1em 1.6em 0 .8em; font-size: max(.6875rem, .85em); letter-spacing: -.045em; }
+.line.hit, .line:is(:focus-visible, :active) { background: var(--red); color: #fff; }
+
+.ad { margin-block: .7em .9em; border: 1.5px solid var(--red); }
+.ink { display: block; background: var(--red); }
+.ink img { display: block; width: 100%; height: auto; max-height: 20em; object-fit: cover; filter: grayscale(1) contrast(1.25); mix-blend-mode: screen; }
+.ad:is(.hit, :focus-visible, :active) img { filter: none; mix-blend-mode: normal; }
+.copy { padding: .55em .5em .6em; text-align: center; text-wrap: balance; }
+.ad :is(strong, b) { display: block; font-size: 1.55em; font-weight: 800; line-height: .92; text-transform: uppercase; }
+.copy span { display: block; padding-block: .35em .3em; }
+.copy b { font-variant-numeric: tabular-nums; }
+/* No two neighbours alike, as in the real thing */
+.ad-1 { display: flex; flex-direction: column-reverse; background: var(--red); color: #fff; }
+.ad-2 { padding: .3em; border-width: 3px; }
+.ad-2 .copy { display: grid; grid-template-columns: 1fr auto; column-gap: .5em; padding: .5em .1em .2em; text-align: left; }
+.ad-2 .copy span { grid-row: 2; grid-column: 1 / -1; padding-bottom: 0; }
+.ad-3 { border-radius: 1.1em; overflow: hidden; }
+.ad-3 .copy { text-align: left; }
+.house { padding: 1.1em .6em 1em; background: var(--red); color: #fff; text-align: center; }
+.house svg { display: block; width: 46%; margin: 0 auto .8em; fill: #fff; }
+.house:is(:hover, :focus-visible) svg { animation: ring 1.6s ease-in-out infinite; }
+.house > span { display: block; padding-top: .4em; overflow-wrap: anywhere; }
+@media (max-width: 1100px) { [data-home="book"] .book { columns: 4; } }
+@media (max-width: 900px) { [data-home="book"] .book { columns: 3; } }
+@media (max-width: 700px) {
+    [data-home="book"] .book { columns: 2; column-gap: .9rem; padding: 4.2rem var(--edge) 7rem; font-size: .75rem; }
+    .ad :is(strong, b) { font-size: 1.35em; }
+    .line { padding-block: .3em .34em; }
+}
+/* It is set block after block, in reading order (home.js adds .due to those still to come) */
+[data-home="book"].loading .book, .book > .due { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .house svg { animation: none !important; } }
 
 /* Opening, in order: 0885 rings in the middle and goes; the projects open; then logo, menu
    and captions rise together, one gesture running from left to right. No fades. */

@@ -1,6 +1,7 @@
 // 0885studio: home. An endless archive of projects, moved by wheel, finger or arrows.
 // <html data-home> chooses how they are laid out: nothing = filed on a diagonal,
-// "ring" = equal circles, like the holes of a telephone dial, "sizes" = the same, growing towards the front.
+// "ring" = equal circles, like the holes of a telephone dial, "sizes" = the same, growing towards the front,
+// "book" = the pages of a telephone directory, scrolled normally.
 (function () {
     'use strict';
     var root = document.documentElement;
@@ -32,7 +33,7 @@
     var W, H, side, dx, dy, midY;
     var spread = 0, opening = 0, opened = false;     // 0: closed behind the logo, 1: filed
     var SCROLL = .55;               // screens of scrolling for each project
-    var layout = root.dataset.home || '', round = !!layout, loop = round ? count : total;
+    var layout = root.dataset.home || '', book = layout === 'book', round = !!layout && !book, loop = round ? count : total;
     var R, cx, dialled = null, lively = false;
     var STEP = 2 * Math.PI / count;
     var asked = '';
@@ -87,10 +88,11 @@
 
         if (opened && opening < 1) {
             // Counted in frames actually shown: a slow frame delays the movement, never skips it
-            opening = still.matches ? 1 : Math.min(1, opening + Math.min(dt, 1 / 24) / (round ? 1.1 : 1.7));
+            opening = still.matches ? 1 : Math.min(1, opening + Math.min(dt, 1 / 24) / (layout ? 1.1 : 1.7));
             var t = opening;
             spread = t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
             if (t < 1) busy = true;
+            if (book) Array.from(pages.children).forEach(function (b, i, all) { b.classList.toggle('due', i / all.length >= t); });
             if (t > .92) root.classList.remove('bare');     // the projects have all but landed
         }
 
@@ -151,6 +153,68 @@
         wake();
     }
 
+    // The directory. Disciplines are the headings, in alphabetical order; a project is listed under each
+    // of its own, and has one advertisement, under the first.
+    var pages = null;
+    function directory() {
+        if (pages) return;
+        pages = document.createElement('div');
+        pages.className = 'book';
+        var headings = {};
+        function add(tag, name, parent) {
+            var e = document.createElement(tag);
+            e.className = name;
+            (parent || pages).append(e);
+            return e;
+        }
+        function text(tag, words, parent) { var e = add(tag, '', parent); e.textContent = words; return e; }
+        originals.forEach(function (c, n) {
+            var about = c.querySelector('p').textContent, m = about.match(/^(.*), (\d{4})$/) || [0, about, ''];
+            var p = { n: n, name: c.querySelector('h2').textContent, about: m[1], year: m[2], href: c.querySelector('a').href, img: c.querySelector('img') };
+            p.under = p.about.split(/, | & /);
+            p.under.forEach(function (d, k) {
+                var h = headings[d.toLowerCase()] = headings[d.toLowerCase()] || { name: d, list: [] };
+                h.list.push({ p: p, ad: !k });
+            });
+        });
+        function link(p, name) {
+            var a = add('a', name);
+            a.href = p.href;
+            a.dataset.p = p.n;
+            return a;
+        }
+        Object.keys(headings).sort().forEach(function (key) {
+            var h = headings[key];
+            add('h2', 'heading').textContent = h.name;
+            h.list.sort(function (a, b) { return a.p.name.localeCompare(b.p.name); });
+            h.list.forEach(function (o) {
+                var a = link(o.p, 'line'), row = add('span', 'row', a);
+                text('span', o.p.name, row); text('span', o.p.year, row);
+                if (o.p.under.length > 1) add('small', '', a).textContent = o.p.about;
+            });
+            h.list.forEach(function (o) {
+                if (!o.ad) return;
+                var a = link(o.p, 'ad ad-' + o.p.n % 4), pic = add('span', 'ink', a), img = pic.appendChild(o.p.img.cloneNode());
+                img.sizes = '(max-width: 700px) 46vw, 20vw';
+                var copy = add('span', 'copy', a);
+                text('strong', o.p.name, copy); text('span', o.p.about, copy); text('b', o.p.year, copy);
+            });
+        });
+        var ring = add('a', 'ad house');
+        ring.href = menu.querySelector('a[href^="mailto:"]').href;
+        ring.append(document.querySelector('.logo svg').cloneNode(true));
+        text('strong', 'Ring 0885', ring);
+        text('span', ring.href.replace('mailto:', ''), ring);
+        // Pointing at a project marks it wherever it is listed
+        pages.addEventListener('pointerover', function (e) {
+            var a = e.pointerType === 'mouse' && e.target.closest('[data-p]');
+            pages.querySelectorAll('.hit').forEach(function (o) { if (!a || o.dataset.p !== a.dataset.p) o.classList.remove('hit'); });
+            if (a) pages.querySelectorAll('[data-p="' + a.dataset.p + '"]').forEach(function (o) { o.classList.add('hit'); });
+        });
+        pages.addEventListener('pointerleave', function () { pages.querySelectorAll('.hit').forEach(function (o) { o.classList.remove('hit'); }); });
+        deck.after(pages);
+    }
+
     // The bar in negative
     (function () {
         var bar = document.querySelector('.top'), nav = bar.querySelector('nav');
@@ -194,6 +258,7 @@
         root.classList.toggle('open', open);
         burger.setAttribute('aria-expanded', open);
         deck.inert = open;
+        if (pages) pages.inert = open;
     }
     burger.addEventListener('click', function () { toggle(!root.classList.contains('open')); });
     menu.addEventListener('click', function (e) { if (e.target.closest('a')) toggle(false); });
@@ -203,7 +268,7 @@
     matchMedia('(max-width: 700px)').addEventListener('change', function () { toggle(false); });
 
     addEventListener('wheel', function (e) {
-        if (e.ctrlKey || root.classList.contains('open')) return;
+        if (book || e.ctrlKey || root.classList.contains('open')) return;
         e.preventDefault();
         var d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
         if (e.deltaMode === 1) d *= 32;
@@ -241,7 +306,7 @@
 
     addEventListener('keydown', function (e) {
         var step = { ArrowDown: 1, ArrowRight: 1, PageDown: 4, ArrowUp: -1, ArrowLeft: -1, PageUp: -4 }[e.key];
-        if (!step || root.classList.contains('open') || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (!step || book || root.classList.contains('open') || e.altKey || e.ctrlKey || e.metaKey) return;
         e.preventDefault();
         target = Math.round(target);
         travel(step);
@@ -284,6 +349,7 @@
 
 
     addEventListener('resize', function () { measure(); wake(); });
+    if (book) directory();
     measure();
 
     // Opening. The logo rings in the middle until the covers are ready.
@@ -323,7 +389,9 @@
     // Change of layout without leaving the page
     addEventListener('home', function (e) {
         if (!opened || opening < 1) return;
-        layout = e.detail; round = !!layout; loop = round ? count : total;
+        layout = e.detail; book = layout === 'book'; round = !!layout && !book;
+        if (book) directory();
+        scrollTo(0, 0); loop = round ? count : total;
         root.dataset.home = layout;
         opened = false; opening = spread = pos = target = speed = 0; raised = -1; seen = true; dialled = null;
         root.classList.add('loading', 'bare');
