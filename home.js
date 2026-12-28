@@ -1,4 +1,4 @@
-// 0885studio: home. An endless drawer of projects, moved by wheel, finger or arrows.
+// 0885studio: home. An endless archive of projects, moved by wheel, finger or arrows.
 (function () {
     'use strict';
     var root = document.documentElement;
@@ -26,21 +26,25 @@
     root.classList.add('js');
 
     var pos = 0, target = 0, raised = -1, shown = -1, before = 0, running = false;
-    var H, cardH;
+    var W, H, side, dx, dy, midY;
+    var spread = 0, opened = 0;     // 0: closed behind the logo, 1: filed
+    var SCROLL = .55;               // screens of scrolling for each project
 
-    function measure() { H = innerHeight; cardH = cards[0].offsetWidth / 2; }
-
-    // Each step back is a little shorter and the card a little smaller
-    var SHRINK = .965, PITCH = .098, FRONT = .84;
-    var SCROLL = .55;   // screens of scrolling for each project
-    function top(d) { return H * (FRONT - PITCH * (1 - Math.pow(SHRINK, d)) / (1 - SHRINK)); }
+    function measure() {
+        W = innerWidth; H = innerHeight;
+        side = cards[0].offsetWidth;
+        var tall = H > W, bar = document.querySelector('.top').offsetHeight;
+        dx = W * (tall ? .105 : .088);
+        dy = H * (tall ? .078 : .118);
+        midY = (H + bar) / 2;
+    }
 
     // Every project rests in place for a while, then gives way to the next
     function rest(v) {
         var i = Math.floor(v), t = Math.max(0, Math.min(1, (v - i - .25) / .5));
         return i + t * t * (3 - 2 * t);
     }
-    function depth(n) { return ((n - rest(pos) + 2) % total + total) % total - 2; }
+    function depth(n) { return ((n - rest(pos) + total / 2) % total + total) % total - total / 2; }
 
     function draw(now) {
         var dt = Math.min(.05, (now - before) / 1000 || .016), busy = false;
@@ -49,19 +53,25 @@
         pos += (target - pos) * ease;
         if (Math.abs(target - pos) < .0005) pos = target; else busy = true;
 
+        if (opened) {
+            var t = still.matches ? 1 : Math.min(1, (now - opened) / 1300);
+            spread = 1 - Math.pow(1 - Math.max(0, t), 4);
+            if (t < 1) busy = true;
+        }
+
         var front = 0, near = Infinity;
         cards.forEach(function (c, n) {
             var d = depth(n), up = n === raised ? 1 : 0;
             lift[n] += (up - lift[n]) * (still.matches ? 1 : 1 - Math.exp(-dt * 9));
             if (Math.abs(up - lift[n]) < .002) lift[n] = up; else busy = true;
             if (Math.abs(d) < near) { near = Math.abs(d); front = n; }
-            var hide = d > 14;
+            var x = W / 2 + d * dx * spread, y = midY - d * dy * spread - lift[n] * side * .2;
+            var hide = !opened || x < -side || x > W + side || y < -side || y > H + side;
             c.style.visibility = hide ? 'hidden' : '';
             if (hide) return;
-            var s = Math.pow(SHRINK, d);
             c.style.zIndex = Math.round(100 - d * 4);
-            c.style.transform = 'translate3d(0,' + (top(d) - lift[n] * cardH * s * .34).toFixed(2) + 'px,0) scale(' + s.toFixed(4) +
-                ') perspective(' + H * 1.5 + 'px) rotateX(-26deg)';
+            c.style.transform = 'translate3d(' + (x - side / 2).toFixed(2) + 'px,' + (y - side / 2).toFixed(2) + 'px,0) scale(' +
+                spread.toFixed(4) + ') skewY(12deg)';
         });
 
         var name = (raised < 0 ? front : raised) % count;
@@ -150,7 +160,7 @@
         a.addEventListener('focus', function () {
             if (!a.matches(':focus-visible')) return;
             raised = n;
-            target = Math.round(rest(pos) + depth(n)) - 1;
+            target = Math.round(rest(pos) + depth(n));
             wake();
         });
         a.addEventListener('blur', function () { if (raised === n) { raised = -1; wake(); } });
@@ -158,5 +168,28 @@
 
     addEventListener('resize', function () { measure(); wake(); });
     measure();
-    wake();
+
+    // Opening. The logo rings in the middle until the covers are ready.
+    var logo = document.querySelector('.logo');
+    var seen = false;
+    try { seen = sessionStorage.getItem('0885-rang'); sessionStorage.setItem('0885-rang', '1'); } catch (e) { /* private mode */ }
+    function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+    var covers = Promise.all(originals.map(function (c) {
+        return c.querySelector('img').decode().catch(function () {});
+    }));
+    Promise.all([Promise.race([covers, wait(8000)]), wait(seen || still.matches ? 0 : 1700)]).then(function () {
+        var from = logo.getBoundingClientRect();
+        logo.style.transition = 'none';
+        root.classList.remove('loading');
+        measure();
+        var to = logo.getBoundingClientRect();
+        logo.style.transform = 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px)';
+        logo.offsetWidth;                       // start the move from the middle
+        logo.style.transition = '';
+        logo.style.transform = '';
+        opened = performance.now();
+        wake();
+    });
+
+    document.querySelector('.trial').addEventListener('click', function () { root.classList.toggle('red'); });
 }());
