@@ -41,7 +41,7 @@ ul { list-style: none; padding: 0; }
 .top nav a { padding-inline: 1em; }
 .top nav > a { padding-right: 0; }
 .logo { justify-self: start; }
-.logo svg { display: block; width: clamp(64px, 6vw, 120px); fill: var(--ink); }
+.logo svg { transform-box: border-box; transform-origin: 50% 50%; display: block; width: clamp(64px, 6vw, 120px); fill: var(--ink); }
 
 /* Pointing at a link: a red slab opens from that word to both ends of the bar.
    It is the same bar in negative, so letters flip exactly where its edge passes. No fades. */
@@ -53,13 +53,13 @@ ul { list-style: none; padding: 0; }
     transition: clip-path .42s cubic-bezier(.76, 0, .18, 1);
 }
 .neg.on { clip-path: inset(0); }
-.neg nav a { display: inline-block; }
+.neg nav a { display: inline-block; transform-origin: 50% 50%; }
+.neg nav > a { transform-origin: calc(50% + .5em) 50%; }   /* it has room only on its left: this is the middle of the word */
 .neg nav a.hit { animation: word .5s .1s linear; }
 @keyframes word {
     0%, 100% { transform: none; }
-    12%, 36%, 60% { transform: translateY(-3px) rotate(-3deg); }
-    24%, 48%, 72% { transform: translateY(3px) rotate(3deg); }
-    86% { transform: translateY(-1px) rotate(-1deg); }
+    14%, 42%, 70% { transform: scale(1.1) rotate(-3deg); }
+    28%, 56%, 84% { transform: scale(1.1) rotate(3deg); }
 }
 .top nav a:focus-visible { outline-color: transparent; }
 @media (max-width: 700px) { .neg { display: none; } }
@@ -92,22 +92,22 @@ ul { list-style: none; padding: 0; }
 /* Painted while still unseen, so that nothing has to be prepared during the movement */
 .deck { transition: opacity .5s; }
 .loading .deck { opacity: .001; pointer-events: none; }
-.loading .logo svg { animation: ring 1.6s ease-in-out infinite; will-change: transform; transform-origin: 50% 50%; }
+.loading .logo svg { animation: ring 1.6s ease-in-out infinite; will-change: transform; }
 .logo:is(:hover, :focus-visible) svg { animation: ring 1.6s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .logo svg { animation: none !important; } .logo { transition: none; } }
 @keyframes ring {
     0%, 48%, 100% { transform: none; }
-    4% { transform: rotate(4deg); }
-    8% { transform: rotate(-6deg); }
-    12% { transform: rotate(8deg); }
-    16% { transform: rotate(-8deg); }
-    20% { transform: rotate(8deg); }
-    24% { transform: rotate(-8deg); }
-    28% { transform: rotate(7deg); }
-    32% { transform: rotate(-6deg); }
-    36% { transform: rotate(5deg); }
-    40% { transform: rotate(-3deg); }
-    44% { transform: rotate(1.5deg); }
+    4% { transform: scale(1.030) rotate(4deg); }
+    8% { transform: scale(1.045) rotate(-6deg); }
+    12% { transform: scale(1.060) rotate(8deg); }
+    16% { transform: scale(1.060) rotate(-8deg); }
+    20% { transform: scale(1.060) rotate(8deg); }
+    24% { transform: scale(1.060) rotate(-8deg); }
+    28% { transform: scale(1.052) rotate(7deg); }
+    32% { transform: scale(1.045) rotate(-6deg); }
+    36% { transform: scale(1.038) rotate(5deg); }
+    40% { transform: scale(1.022) rotate(-3deg); }
+    44% { transform: scale(1.011) rotate(1.5deg); }
 }
 
 @media (max-width: 700px), (max-aspect-ratio: 1) {
