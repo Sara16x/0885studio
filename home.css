@@ -12,6 +12,7 @@
     --edge: clamp(16px, 2.3vw, 44px);
     --bg: #fff;
     --ink: var(--red);
+    --tight: -.055em;               /* one way of setting text: packed, as in a telephone book */
     --s: min(38vw, 64svh);          /* side of a project */
     color-scheme: only light;
 }
@@ -33,7 +34,7 @@ ul { list-style: none; padding: 0; }
     display: grid; grid-template-columns: 1fr auto; align-items: center;
     padding: clamp(6px, .7vw, 14px) var(--edge);
     background: var(--bg);
-    text-transform: uppercase;
+    text-transform: uppercase; line-height: 1; letter-spacing: var(--tight);
 }
 .top nav, .top nav div { display: flex; }
 .burger { display: none; }
@@ -86,29 +87,32 @@ ul { list-style: none; padding: 0; }
 /* Moving, each circle is a ready picture; at rest it is redrawn sharp at its own size */
 [data-home]:not([data-home=""]):not(.lively) .card { will-change: auto; }
 
-/* The two empty corners hold the name, above, and the discipline, below */
-.labels { pointer-events: none; text-transform: uppercase; }
-.labels p { position: fixed; z-index: 150; left: var(--edge); top: clamp(4.2rem, 6vw, 7rem); max-width: 40vw; }
-.labels p:last-child { inset: auto var(--edge) max(var(--edge), env(safe-area-inset-bottom)) auto; text-align: right; text-wrap: balance; }
-
-.labels .year { display: none; }
-
-/* On a circle they move to its centre, set like an entry in a telephone book: a narrow column,
-   letters and lines packed. The name sits on the middle line, the discipline hangs from it. */
-[data-home]:not([data-home=""]) .labels {
-    position: fixed; z-index: 150; top: var(--mid-y); left: var(--mid-x); width: min(var(--inner), var(--most)); translate: -50% 0;
-    font-size: max(.6875rem, min(max(.8125rem, 1em), var(--inner) / 9.5)); line-height: 1; letter-spacing: -.055em;
+/* Captions read like an entry in a telephone book: name, dots, the year as its number; the
+   discipline smaller. In the archive they take the two empty corners. */
+.labels { pointer-events: none; line-height: 1; letter-spacing: var(--tight); }
+.labels p { position: fixed; z-index: 150; }
+.labels p:first-child {
+    left: var(--edge); top: clamp(4.2rem, 6vw, 7rem); width: min(14.5em, 60vw);
+    display: flex; align-items: last baseline; text-transform: uppercase;
 }
-[data-home]:not([data-home=""]) .labels p {
-    position: absolute; inset: auto 0 0; display: flex; align-items: last baseline; max-width: none; text-align: left;
-}
-[data-home]:not([data-home=""]) .labels p:first-child::before {
+.labels p:first-child::before {
     content: ""; order: 1; flex: 1 0 .35em; height: 2px; margin-inline: .2em .25em;
     background: radial-gradient(circle, currentColor .65px, transparent 1px) right / 4px 2px repeat-x;
 }
-[data-home]:not([data-home=""]) .labels .year { display: inline; order: 2; font-variant-numeric: tabular-nums; }
-[data-home]:not([data-home=""]) .labels .when { display: none; }
-[data-home]:not([data-home=""]) .labels p:last-child { inset: .1em 0 auto; font-size: max(.6875rem, .84615em); letter-spacing: -.045em; text-transform: none; text-wrap: wrap; }
+.labels .year { order: 2; font-variant-numeric: tabular-nums; }
+.labels p:last-child {
+    right: var(--edge); bottom: max(var(--edge), env(safe-area-inset-bottom)); max-width: 40vw;
+    font-size: max(.6875rem, .84615em); letter-spacing: -.045em; text-align: right; text-wrap: balance;
+}
+
+/* On a circle they move to its centre (on phones, under it) in one narrow column.
+   The name sits on the middle line, the discipline hangs from it. */
+[data-home]:not([data-home=""]) .labels {
+    position: fixed; z-index: 150; top: var(--mid-y); left: var(--mid-x); width: min(var(--inner), var(--most)); translate: -50% 0;
+    font-size: max(.6875rem, min(max(.8125rem, 1em), var(--inner) / 9.5));
+}
+[data-home]:not([data-home=""]) .labels p { position: absolute; inset: auto 0 0; width: auto; max-width: none; }
+[data-home]:not([data-home=""]) .labels p:last-child { inset: .1em 0 auto; text-align: left; text-wrap: wrap; }
 
 /* Opening, in order: 0885 rings in the middle and goes; the projects open; then logo, menu
    and captions rise together, one gesture running from left to right. No fades. */
@@ -149,8 +153,9 @@ html:not(.loading):not(.open) :is(.top > .logo, .top > nav a, .burger, .labels p
 @media (max-width: 700px), (max-aspect-ratio: 1) {
     :root { --s: min(68vw, 46svh); }
     .top { height: 3.5rem; padding-block: 0; }
-    .labels p { top: 4rem; max-width: 60vw; }
-    .labels p:last-child { max-width: 52vw; }
+    [data-home=""] .labels, html:not([data-home]) .labels { font-size: .8125rem; }
+    html:is([data-home=""], :not([data-home])) .labels p:first-child { top: 4rem; }
+    html:is([data-home=""], :not([data-home])) .labels p:last-child { max-width: 52vw; }
 }
 
 /* Phone menu: white page, red words; the touched line turns red and its word violet */
@@ -167,9 +172,9 @@ html:not(.loading):not(.open) :is(.top > .logo, .top > nav a, .burger, .labels p
     .js .top nav { display: none; }
     .js.open .top nav {
         position: fixed; inset: 3.5rem 0 0; display: block; padding-top: 1.5rem;
-        background: #fff; font-size: 1.75rem; line-height: 1.1;
+        background: #fff; font-size: 1.75rem;
     }
     .js .top nav div { display: block; }
-    .js .top nav a { display: block; padding: .6em var(--edge); outline: 0; }
+    .js .top nav a { display: block; padding: .32em var(--edge); outline: 0; }
     .js .top nav a:is(:hover, :active, :focus-visible) { background: var(--red); color: var(--violet); text-decoration: none; outline: 0; }
 }
