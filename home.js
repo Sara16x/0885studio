@@ -27,7 +27,7 @@
 
     var pos = 0, target = 0, raised = -1, shown = -1, before = 0, running = false;
     var W, H, side, dx, dy, midY;
-    var spread = 0, opened = 0;     // 0: closed behind the logo, 1: filed
+    var spread = 0, opening = 0, opened = false;     // 0: closed behind the logo, 1: filed
     var SCROLL = .55;               // screens of scrolling for each project
 
     function measure() {
@@ -53,9 +53,11 @@
         pos += (target - pos) * ease;
         if (Math.abs(target - pos) < .0005) pos = target; else busy = true;
 
-        if (opened) {
-            var t = still.matches ? 1 : Math.min(1, (now - opened) / 1300);
-            spread = 1 - Math.pow(1 - Math.max(0, t), 4);
+        if (opened && opening < 1) {
+            // Counted in frames actually shown: a slow frame delays the movement, never skips it
+            opening = still.matches ? 1 : Math.min(1, opening + Math.min(dt, 1 / 30) / 1.7);
+            var t = opening;
+            spread = t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
             if (t < 1) busy = true;
         }
 
@@ -66,12 +68,13 @@
             if (Math.abs(up - lift[n]) < .002) lift[n] = up; else busy = true;
             if (Math.abs(d) < near) { near = Math.abs(d); front = n; }
             var x = W / 2 + d * dx * spread, y = midY - d * dy * spread - lift[n] * side * .2;
-            var hide = !opened || x < -side || x > W + side || y < -side || y > H + side;
+            var fx = W / 2 + d * dx, fy = midY - d * dy;    // where it will rest
+            var hide = fx < -side || fx > W + side || fy < -side || fy > H + side;
             c.style.visibility = hide ? 'hidden' : '';
             if (hide) return;
             c.style.zIndex = Math.round(100 - d * 4);
             c.style.transform = 'translate3d(' + (x - side / 2).toFixed(2) + 'px,' + (y - side / 2).toFixed(2) + 'px,0) scale(' +
-                spread.toFixed(4) + ') skewY(12deg)';
+                (.5 + spread / 2).toFixed(4) + ') skewY(12deg)';
         });
 
         var name = (raised < 0 ? front : raised) % count;
@@ -174,10 +177,18 @@
     var seen = false;
     try { seen = sessionStorage.getItem('0885-rang'); sessionStorage.setItem('0885-rang', '1'); } catch (e) { /* private mode */ }
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-    var covers = Promise.all(originals.map(function (c) {
+    wake();                                     // first paint, unseen
+    var covers = Promise.all(cards.map(function (c) {
         return c.querySelector('img').decode().catch(function () {});
     }));
-    Promise.all([Promise.race([covers, wait(8000)]), wait(seen || still.matches ? 0 : 1700)]).then(function () {
+    // Let the ring finish: the logo leaves while it is still
+    function silence() {
+        var ring = logo.firstElementChild.getAnimations()[0];
+        var at = ring ? ring.currentTime % 1600 : 800;
+        return at < 780 ? wait(790 - at) : null;
+    }
+    function frames() { return new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); }); }
+    Promise.all([Promise.race([covers, wait(8000)]), wait(seen || still.matches ? 0 : 1700)]).then(frames).then(silence).then(function () {
         var from = logo.getBoundingClientRect();
         logo.style.transition = 'none';
         root.classList.remove('loading');
@@ -187,7 +198,7 @@
         logo.offsetWidth;                       // start the move from the middle
         logo.style.transition = '';
         logo.style.transform = '';
-        opened = performance.now();
+        opened = true;
         wake();
     });
 
