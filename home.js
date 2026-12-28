@@ -23,7 +23,8 @@
     var labels = document.createElement('div');
     labels.className = 'labels';
     labels.setAttribute('aria-hidden', 'true');
-    labels.innerHTML = '<p></p><p></p>';
+    labels.innerHTML = '<p><span></span><span class="year"></span></p><p><span></span><span class="when"></span></p>';
+    var words = labels.querySelectorAll('span');
     document.body.append(labels);
     root.classList.add('js');
 
@@ -120,8 +121,12 @@
         var name = (raised < 0 ? front : raised) % count;
         if (name !== shown) {
             shown = name;
-            labels.children[0].textContent = cards[name].querySelector('h2').textContent;
-            labels.children[1].textContent = cards[name].querySelector('p').textContent;
+            // In the rings it reads like a line of a telephone book: name, dots, and the year as its number
+            var about = cards[name].querySelector('p').textContent, year = (about.match(/, (\d{4})$/) || [])[1] || '';
+            words[0].textContent = cards[name].querySelector('h2').textContent;
+            words[1].textContent = year;
+            words[2].textContent = year ? about.slice(0, -6) : about;
+            words[3].textContent = year ? ', ' + year : '';
         }
         if (dialled && Math.abs(target - pos) < .03) { location.href = dialled; dialled = null; }
         running = busy;

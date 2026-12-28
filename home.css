@@ -92,16 +92,24 @@ ul { list-style: none; padding: 0; }
 .labels p { position: fixed; z-index: 150; left: var(--edge); top: clamp(4.2rem, 6vw, 7rem); max-width: 40vw; }
 .labels p:last-child { inset: auto var(--edge) max(var(--edge), env(safe-area-inset-bottom)) auto; text-align: right; text-wrap: balance; }
 
-/* On a circle they move to its centre: the name above the middle line, the discipline under it,
-   so neither shifts when the other takes more lines */
+.labels .year { display: none; }
+
+/* On a circle they move to its centre, set like an entry in a telephone book: a narrow column,
+   letters and lines packed. The name sits on the middle line, the discipline hangs from it. */
+[data-home]:not([data-home=""]) .labels {
+    position: fixed; z-index: 150; top: var(--mid-y); left: var(--mid-x); width: min(var(--inner), 14.5em); translate: -50% 0;
+    font-size: max(.6875rem, min(max(.8125rem, 1em), var(--inner) / 9.5)); line-height: 1; letter-spacing: -.055em;
+}
 [data-home]:not([data-home=""]) .labels p {
-    inset: auto auto calc(100% - var(--mid-y) + .1em) calc(var(--mid-x) - var(--inner) / 2);
-    width: var(--inner); max-width: none; text-align: center; text-wrap: balance;
+    position: absolute; inset: auto 0 0; display: flex; align-items: last baseline; max-width: none; text-align: left;
 }
-[data-home]:not([data-home=""]) .labels p:last-child {
-    inset: calc(var(--mid-y) + .3em) auto auto calc(var(--mid-x) - var(--inner) / 2);
-    font-size: max(.6875rem, .82em); text-transform: none;
+[data-home]:not([data-home=""]) .labels p:first-child::before {
+    content: ""; order: 1; flex: 1 0 .35em; height: 2px; margin-inline: .2em .25em;
+    background: radial-gradient(circle, currentColor .65px, transparent 1px) right / 4px 2px repeat-x;
 }
+[data-home]:not([data-home=""]) .labels .year { display: inline; order: 2; font-variant-numeric: tabular-nums; }
+[data-home]:not([data-home=""]) .labels .when { display: none; }
+[data-home]:not([data-home=""]) .labels p:last-child { inset: .1em 0 auto; font-size: max(.6875rem, .84615em); letter-spacing: -.045em; text-transform: none; text-wrap: wrap; }
 
 /* Opening, in order: 0885 rings in the middle and goes; the projects open; then logo, menu
    and captions rise together, one gesture running from left to right. No fades. */
