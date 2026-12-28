@@ -1,9 +1,17 @@
+@font-face {
+    font-family: "Geist";
+    src: url("fonts/Geist-Variable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
 html {
     font-size: 16px;
     scroll-behavior: smooth;
 }
 
 body {
+    font-family: "Geist", sans-serif;
     background-color: #fffefb;
 }
 
@@ -287,7 +295,7 @@ video::-internal-media-controls-overlay-cast-button { display: none !important; 
 .featured-link {
     display: block;
     color: #141414;
-    font-family: "Red Hat Display", sans-serif;
+    font-family: "Geist", sans-serif;
 }
 .featured-num {
     display: block;
@@ -400,7 +408,7 @@ video::-internal-media-controls-overlay-cast-button { display: none !important; 
 
 /* Overlay di testo nascosto inizialmente */
 .overlay-text {
-    font-family: "Red Hat Display", sans-serif;
+    font-family: "Geist", sans-serif;
     font-weight: 800;
     position: absolute;
     top: 50%;
@@ -433,7 +441,7 @@ video::-internal-media-controls-overlay-cast-button { display: none !important; 
 
 
 .nav-link {
-    font-family: "Red Hat Display", sans-serif;
+    font-family: "Geist", sans-serif;
     color: #141414;
     font-weight: 700;
 }
@@ -481,7 +489,7 @@ footer {
 /* Impostazioni Font */
 h1, .h1 {
     font-size: 1.2rem;
-    font-family: "Red Hat Display", sans-serif;
+    font-family: "Geist", sans-serif;
     font-weight: 800;
     color: #141414;
     text-transform: uppercase;
@@ -490,7 +498,7 @@ h1, .h1 {
 
 .footer-title {
     font-size: 2rem;
-    font-family: "Red Hat Display", sans-serif;
+    font-family: "Geist", sans-serif;
     font-weight: 800;
     color: #fffefb;
     margin: 0;
@@ -499,7 +507,7 @@ h1, .h1 {
 
 .footer-description{
     font-size: 0.9rem;
-    font-family: "Red Hat Display", sans-serif;
+    font-family: "Geist", sans-serif;
     font-weight: 500;
     color: #fffefb;
 }
@@ -509,14 +517,14 @@ h1, .h1 {
     bottom: 1vh;
     color: #fffefb;
     font-size: 0.9rem;
-    font-family: "Red Hat Display", sans-serif;
+    font-family: "Geist", sans-serif;
     font-weight: 500;
     letter-spacing: 0.01em;
 }
 
 h2 {
     font-size: 1rem;
-    font-family: "Red Hat Display", sans-serif;
+    font-family: "Geist", sans-serif;
     font-weight: 700;
     color: #141414;
     margin: 0;
@@ -524,7 +532,7 @@ h2 {
 
 .h3 {
     font-size: 1.3rem;
-    font-family: "Red Hat Display", sans-serif;
+    font-family: "Geist", sans-serif;
     font-weight: 700;
     color: #141414;
     margin: 0;
@@ -533,7 +541,7 @@ h2 {
 .h4
 {
     font-size: 1rem;
-    font-family: "Red Hat Display", sans-serif;
+    font-family: "Geist", sans-serif;
     font-weight: 700;
     color: #141414;
     margin: 0;
@@ -545,14 +553,14 @@ h2 {
 
 p, .p {
     font-size: 1.1rem;
-    font-family: "Red Hat Display", sans-serif;
+    font-family: "Geist", sans-serif;
     font-weight: 400;
     color: #141414;
 }
 
 .copyright {
     font-size: 0.7rem;
-    font-family: "Red Hat Display", sans-serif;
+    font-family: "Geist", sans-serif;
     font-weight: 400;
     color: #141414;
     transition: color 0.3s ease;
@@ -564,7 +572,7 @@ p, .p {
 
 .imgright {
     font-size: 1rem;
-    font-family: "Red Hat Display", sans-serif;
+    font-family: "Geist", sans-serif;
     font-weight: 400;
     color: #a3a3a3;
 }
@@ -576,7 +584,7 @@ p, .p {
 
 .h5 {
     font-size: 1rem;
-    font-family: "Red Hat Display", sans-serif;
+    font-family: "Geist", sans-serif;
     font-weight: 500;
     color: #141414;
 }
@@ -776,7 +784,7 @@ p, .p {
     }
     .navbar .navbar-collapse .nav-item { width: 100%; }
     .navbar .navbar-collapse .nav-link {
-        font-family: "Red Hat Display", sans-serif;
+        font-family: "Geist", sans-serif;
         font-size: 2.6rem;
         font-weight: 800;
         line-height: 1.05;
