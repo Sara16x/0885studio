@@ -84,17 +84,19 @@ ul { list-style: none; padding: 0; }
 .labels p { position: fixed; z-index: 150; left: var(--edge); top: clamp(4.2rem, 6vw, 7rem); max-width: 40vw; }
 .labels p:last-child { inset: auto var(--edge) max(var(--edge), env(safe-area-inset-bottom)) auto; text-align: right; text-wrap: balance; }
 
-/* Opening: the small 0885 rings in the middle while the projects load, then takes its place */
-.logo { transition: transform 1.2s cubic-bezier(.65, 0, .35, 1); }
-.loading .logo { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); transition: none; }
-.loading :is(.top nav, .burger, .labels) { opacity: 0; visibility: hidden; }
-:is(.top nav, .burger, .labels) { transition: opacity .8s .6s; }
-/* Painted while still unseen, so that nothing has to be prepared during the movement */
-.deck { transition: opacity .5s; }
-.loading .deck { opacity: .001; pointer-events: none; }
+/* Opening, in order: 0885 rings in the middle, goes, comes back in the bar while the
+   projects open; menu and captions arrive once every project is in place. No fades. */
+.logo svg { transition: transform .32s cubic-bezier(.3, 0, .1, 1); }
+.loading .logo { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); }
 .loading .logo svg { animation: ring 1.6s ease-in-out infinite; will-change: transform; }
+.leaving .logo svg, .unsigned .logo svg { animation: none; transform: scale(0); }
+.top > nav, .burger, .labels p { clip-path: inset(-12px); transition: clip-path .55s cubic-bezier(.7, 0, .15, 1); }
+.labels p { transition-delay: .12s; }
+.bare :is(.top > nav, .burger, .labels p) { clip-path: inset(100% -12px -12px); visibility: hidden; }
+/* Painted while still unseen, so that nothing has to be prepared during the movement */
+.loading .deck { opacity: .001; pointer-events: none; }
 .logo:is(:hover, :focus-visible) svg { animation: ring 1.6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .logo svg { animation: none !important; } .logo { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .logo svg { animation: none !important; } .logo svg, .top > nav, .burger, .labels p { transition: none; } }
 @keyframes ring {
     0%, 48%, 100% { transform: none; }
     4% { transform: scale(1.030) rotate(4deg); }

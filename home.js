@@ -59,6 +59,7 @@
             var t = opening;
             spread = t < .5 ? 4 * t * t * t : 1 - Math.pow(2 - 2 * t, 3) / 2;
             if (t < 1) busy = true;
+            else root.classList.remove('bare');
         }
 
         var front = 0, near = Infinity;
@@ -195,7 +196,7 @@
     // Pointing at a card raises it and names it. On touch: first tap raises, second opens.
     deck.addEventListener('pointermove', function (e) {
         // Not while things move: cards passing under a resting pointer must not jump
-        if (e.pointerType !== 'mouse' || Math.abs(target - pos) > .02 || !(e.movementX || e.movementY)) return;
+        if (e.pointerType !== 'mouse' || opening < 1 || Math.abs(target - pos) > .02 || !(e.movementX || e.movementY)) return;
         var c = e.target.closest('.card'), n = c ? cards.indexOf(c) : -1;
         if (n !== raised) { raised = n; wake(); }
     });
@@ -223,7 +224,12 @@
     // Opening. The logo rings in the middle until the covers are ready.
     var logo = document.querySelector('.logo');
     var seen = false;
-    try { seen = sessionStorage.getItem('0885-rang'); sessionStorage.setItem('0885-rang', '1'); } catch (e) { /* private mode */ }
+    try {
+        // Coming back from a project is quick; a reload rings in full
+        var entry = performance.getEntriesByType('navigation')[0];
+        seen = sessionStorage.getItem('0885-rang') && !(entry && entry.type === 'reload');
+        sessionStorage.setItem('0885-rang', '1');
+    } catch (e) { /* private mode */ }
     function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     wake();                                     // first paint, unseen
     var covers = Promise.all(cards.map(function (c) {
@@ -237,16 +243,16 @@
     }
     function frames() { return new Promise(function (r) { requestAnimationFrame(function () { requestAnimationFrame(r); }); }); }
     Promise.all([Promise.race([covers, wait(8000)]), wait(seen || still.matches ? 0 : 1700)]).then(frames).then(silence).then(function () {
-        var from = logo.getBoundingClientRect();
-        logo.style.transition = 'none';
-        root.classList.remove('loading');
+        root.classList.add('leaving');
+        return wait(still.matches ? 0 : 340);
+    }).then(function () {
+        root.classList.add('unsigned');
+        root.classList.remove('loading', 'leaving');
         measure();
-        var to = logo.getBoundingClientRect();
-        logo.style.transform = 'translate(' + (from.left - to.left) + 'px,' + (from.top - to.top) + 'px)';
-        logo.offsetWidth;                       // start the move from the middle
-        logo.style.transition = '';
-        logo.style.transform = '';
         opened = true;
         wake();
+        return wait(still.matches ? 0 : 500);
+    }).then(function () {
+        root.classList.remove('unsigned');
     });
 }());
