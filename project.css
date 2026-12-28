@@ -2,22 +2,26 @@
    the text on the right hold still while they pass, up to the very top of the screen. */
 .page, .page body { height: auto; overflow: visible; overscroll-behavior: auto; }
 .page body { line-height: 1.3; }
-html.page.js .foot { display: flex; }
+html.page.js .foot { display: flex; border-top: 0; }
+/* Words in black; red stays on the logo and on Ring 0885 */
+.page, .page.js.open { --ink: #000; }
+.page .logo svg { fill: var(--red); }
+.page .ring { background: var(--red); color: #fff; }
 .page.open { overflow: hidden; }
 
-.page main { --start: clamp(5rem, 6.4vw, 7.6rem); display: grid; grid-template-columns: 15vw 40vw minmax(0, 1fr); letter-spacing: var(--tight); }
+.page main { --start: clamp(5rem, 6.4vw, 7.6rem); display: grid; grid-template-columns: 15vw 48vw minmax(0, 1fr); --near: clamp(.7rem, .9vw, 1.1rem); letter-spacing: var(--tight); }
 .project { display: contents; }
 .page .top { background: none; pointer-events: none; }
 .page .top a { pointer-events: auto; }
 
-.photos { grid-area: 1 / 2 / 3 / 3; display: grid; gap: .6rem; align-content: start; }
+.photos { grid-area: 1 / 2 / 3 / 3; align-self: start; }
 .photos img { display: block; width: 100%; height: auto; }
 
 .index { grid-area: 1 / 1 / 3 / 2; position: sticky; top: 0; align-self: start; padding: var(--start) 1rem 1rem var(--edge); line-height: 1; text-transform: uppercase; }
 .index a { display: block; white-space: nowrap; width: fit-content; margin-left: -.3em; padding: .22em .3em .26em; }
 .index a:is(:hover, :focus-visible, [aria-current]) { background: var(--ink); color: var(--bg); outline: 0; }
 
-.about { grid-area: 1 / 3; position: sticky; top: 0; align-self: start; padding: var(--start) var(--edge) 0 clamp(1.5rem, 2.6vw, 3rem); }
+.about { grid-area: 1 / 3; position: sticky; top: 0; align-self: start; padding: var(--start) var(--edge) 0 var(--near); }
 .about header { margin-bottom: 2.4em; line-height: 1; }
 .about .row { font-size: 1.5em; font-weight: 700; }
 .about h1 { font: inherit; }
@@ -25,8 +29,17 @@ html.page.js .foot { display: flex; }
 .about > p { max-width: 31em; font-size: 1.1em; letter-spacing: -.035em; text-wrap: pretty; }
 .about h2 { margin: 2em 0 .35em; font: inherit; font-weight: 700; line-height: 1; text-transform: uppercase; }
 
-.turn { grid-area: 2 / 3; position: sticky; bottom: 0; align-self: end; display: flex; justify-content: space-between; padding: 1rem var(--edge) 1rem clamp(1.5rem, 2.6vw, 3rem); line-height: 1; text-transform: uppercase; }
+.turn { grid-area: 2 / 3; position: sticky; bottom: 0; align-self: end; display: flex; justify-content: space-between; padding: 1rem var(--edge) 1rem var(--near); line-height: 1; text-transform: uppercase; }
 .turn a { margin-inline: -.3em; padding: .22em .3em .26em; }
+/* Pointing at them shows the project they lead to: a square, printed upwards */
+.turn img {
+    position: absolute; bottom: 3.2rem; left: var(--near); width: min(17vw, 38svh); height: auto; aspect-ratio: 1; object-fit: cover; pointer-events: none;
+    clip-path: inset(100% 0 0); transition: clip-path .35s cubic-bezier(.7, 0, .15, 1);
+}
+.turn [rel="next"] img { left: auto; right: var(--edge); }
+.turn a:is(:hover, :focus-visible) img { clip-path: inset(0); }
+@media (hover: none) { .turn img { display: none; } }
+@media (prefers-reduced-motion: reduce) { .turn img { transition: none; } }
 .turn a:is(:hover, :focus-visible) { background: var(--ink); color: var(--bg); outline: 0; }
 
 /* A tablet has no room for the index: photographs and text */
@@ -34,7 +47,7 @@ html.page.js .foot { display: flex; }
     .page main { --start: 5rem; grid-template-columns: 52vw minmax(0, 1fr); }
     .page .top { background: var(--bg); }
     .index { display: none; }
-    .photos { grid-column: 1 / 2; padding: var(--start) 0 0 var(--edge); }
+    .photos { grid-column: 1 / 2; padding: var(--start) 0 0; }
     .about, .turn { grid-column: 2; }
 }
 /* A phone reads from top to bottom */
@@ -43,7 +56,8 @@ html.page.js .foot { display: flex; }
     .page .top :is(a, button) { pointer-events: auto; }
     .about { position: static; padding: 0 var(--edge) 2rem; }
     .about header { margin-bottom: 1.6em; }
-    .photos { gap: .4rem; padding: 0; }
+    .photos { padding: 0; }
+    .turn img { display: none; }
     .turn { position: static; padding: 1.2rem var(--edge); }
 }
 
