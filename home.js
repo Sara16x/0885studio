@@ -1,6 +1,6 @@
 // 0885studio: home. An endless archive of projects, moved by wheel, finger or arrows.
 // <html data-home> chooses how they are laid out: nothing = filed on a diagonal,
-// "dial" = in the holes of a telephone dial, "ring" = round, on a circle, all of one size.
+// "ring" = equal circles, like the holes of a telephone dial, "sizes" = the same, growing towards the front.
 (function () {
     'use strict';
     var root = document.documentElement;
@@ -20,16 +20,6 @@
     var total = cards.length;
     var lift = cards.map(function () { return 0; });
 
-    // The telephone: plate, finger stop, and in the middle the project that was dialled
-    var plate = document.createElement('li'), core = document.createElement('li'), stop = document.createElement('li');
-    plate.className = 'plate'; core.className = 'core'; stop.className = 'stop';
-    [plate, core, stop].forEach(function (e) { e.setAttribute('aria-hidden', 'true'); });
-    core.innerHTML = '<a tabindex="-1"></a>';
-    stop.innerHTML = '<svg viewBox="0 0 100 24"><path d="M100 1H70C48 1 24 6 4 11a4 4 0 0 0 0 7C22 17 46 16 64 23h36z"/></svg>';
-    var faces = originals.map(function (c) { return core.firstChild.appendChild(c.querySelector('img').cloneNode()); });
-    faces.forEach(function (f) { f.alt = ''; });
-    deck.append(plate, core, stop);
-
     var labels = document.createElement('div');
     labels.className = 'labels';
     labels.setAttribute('aria-hidden', 'true');
@@ -43,27 +33,27 @@
     var SCROLL = .55;               // screens of scrolling for each project
     var layout = root.dataset.home || '', round = !!layout, loop = round ? count : total;
     var R, cx, dialled = null;
-    var STEP = 2 * Math.PI / count, REST = Math.PI / 4;     // the chosen hole rests at half past four, by the stop
+    var STEP = 2 * Math.PI / count;
+    var SMALL = .42;                // sizes: the farthest circle, against the front one
 
     function measure() {
         W = innerWidth; H = innerHeight;
         var tall = H > W, bar = document.querySelector('.top').offsetHeight, room = H - bar, size = 0;
         cx = W / 2;
-        if (layout === 'dial') {
-            var D = Math.min(W * .94, room * .94);
-            R = D * .405; size = D * .178;
-            root.style.setProperty('--d', D + 'px');
-        }
         if (layout === 'ring') {
             R = Math.min(W * .375, room * .385);     // as wide as fits without touching the bar
             size = R * .5;                          // twelve in a circle, nearly touching
+        }
+        if (layout === 'sizes') {
+            R = Math.min(W * .33, room * .385);
+            size = Math.min(W * .4, room * .36);
+            cx = W / 2 - size * (1 - SMALL) / 4;
         }
         if (size) root.style.setProperty('--s', size + 'px'); else root.style.removeProperty('--s');
         side = cards[0].offsetWidth;
         dx = W * (tall ? .13 : .108);
         dy = H * (tall ? .098 : .145);
         midY = (H + bar) / 2;
-        root.style.setProperty('--bar', bar + 'px');
     }
 
     function depth(n) { return ((n - pos + loop / 2) % loop + loop) % loop - loop / 2; }
@@ -89,10 +79,6 @@
             if (t > .92) root.classList.remove('bare');     // the projects have all but landed
         }
 
-        if (layout === 'dial') {
-            plate.style.transform = core.style.transform = 'translate(-50%,-50%) scale(' + spread.toFixed(4) + ')';
-            stop.style.transform = 'rotate(' + (REST + STEP / 2) + 'rad) translateX(' + (100 * (1 - spread)).toFixed(2) + 'vmax)';
-        }
         var front = 0, near = Infinity;
         cards.forEach(function (c, n) {
             if (n >= loop) { if (!c.hiddenNow) { c.hiddenNow = true; c.style.visibility = 'hidden'; } return; }
@@ -103,8 +89,8 @@
             if (round) {
                 if (c.hiddenNow) { c.hiddenNow = false; c.style.visibility = ''; }
                 // Clockwise, as a dial turns; while opening it also unwinds into place
-                var angle = (layout === 'dial' ? REST : 0) - d * STEP - (1 - spread) * 3;
-                var close = 1 + lift[n] * .1;
+                var angle = -d * STEP - (1 - spread) * 3;
+                var close = (1 + lift[n] * .1) * (layout === 'ring' ? 1 : SMALL + (1 - SMALL) * Math.pow((1 + Math.cos(d * STEP)) / 2, 1.7));
                 var far = R * spread;
                 var top = Math.round(1000 - Math.abs(d) * 20);
                 if (c.order !== top) { c.order = top; c.style.zIndex = top; }
@@ -126,9 +112,6 @@
 
         var name = (raised < 0 ? front : raised) % count;
         if (name !== shown) {
-            if (shown >= 0) faces[shown].classList.remove('on');
-            faces[name].classList.add('on');
-            core.firstChild.href = cards[name].querySelector('a').href;
             shown = name;
             labels.children[0].textContent = cards[name].querySelector('h2').textContent;
             labels.children[1].textContent = cards[name].querySelector('p').textContent;
@@ -280,8 +263,6 @@
         a.addEventListener('blur', function () { if (raised === n) { raised = -1; wake(); } });
     });
 
-    core.firstChild.addEventListener('click', function (e) { if (moved) e.preventDefault(); });
-    core.firstChild.addEventListener('dragstart', function (e) { e.preventDefault(); });
 
     addEventListener('resize', function () { measure(); wake(); });
     measure();
