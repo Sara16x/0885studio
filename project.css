@@ -2,11 +2,9 @@
    the text on the right hold still while they pass, up to the very top of the screen. */
 .page, .page body { height: auto; overflow: visible; overscroll-behavior: auto; }
 .page body { line-height: 1.3; }
-html.page.js .foot { display: flex; border-top: 0; }
-/* Words in black; red stays on the logo and on Ring 0885 */
-.page, .page.js.open { --ink: #000; }
-.page .logo svg { fill: var(--red); }
-.page .ring { background: var(--red); color: #fff; }
+html.page.js .foot { display: flex; }
+/* Words in black. Bar and footer are the same on every page, so they stay red */
+.page main { --ink: #000; color: var(--ink); padding-bottom: 2rem; }
 .page.open { overflow: hidden; }
 
 .page main { --start: clamp(5rem, 6.4vw, 7.6rem); display: grid; grid-template-columns: 15vw 48vw minmax(0, 1fr); --near: clamp(.7rem, .9vw, 1.1rem); letter-spacing: var(--tight); }
@@ -31,16 +29,11 @@ html.page.js .foot { display: flex; border-top: 0; }
 
 .turn { grid-area: 2 / 3; position: sticky; bottom: 0; align-self: end; display: flex; justify-content: space-between; padding: 1rem var(--edge) 1rem var(--near); line-height: 1; text-transform: uppercase; }
 .turn a { margin-inline: -.3em; padding: .22em .3em .26em; }
-/* Pointing at them shows the project they lead to: a square, printed upwards */
-.turn img {
-    position: absolute; bottom: 3.2rem; left: var(--near); width: min(17vw, 38svh); height: auto; aspect-ratio: 1; object-fit: cover; pointer-events: none;
-    clip-path: inset(100% 0 0); transition: clip-path .35s cubic-bezier(.7, 0, .15, 1);
-}
-.turn [rel="next"] img { left: auto; right: var(--edge); }
-.turn a:is(:hover, :focus-visible) img { clip-path: inset(0); }
-@media (hover: none) { .turn img { display: none; } }
-@media (prefers-reduced-motion: reduce) { .turn img { transition: none; } }
+/* Pointing at them shows the project they lead to: a square at the pointer, at once. project.js places it */
 .turn a:is(:hover, :focus-visible) { background: var(--ink); color: var(--bg); outline: 0; }
+.turn { z-index: 10; }
+.turn img { display: none; position: fixed; top: 0; left: 0; width: min(17vw, 38svh); height: auto; aspect-ratio: 1; object-fit: cover; pointer-events: none; }
+.turn img.on { display: block; }
 
 /* A tablet has no room for the index: photographs and text */
 @media (max-width: 1000px) {
@@ -57,7 +50,6 @@ html.page.js .foot { display: flex; border-top: 0; }
     .about { position: static; padding: 0 var(--edge) 2rem; }
     .about header { margin-bottom: 1.6em; }
     .photos { padding: 0; }
-    .turn img { display: none; }
     .turn { position: static; padding: 1.2rem var(--edge); }
 }
 
