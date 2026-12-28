@@ -43,6 +43,7 @@
     var SCROLL = .55;               // screens of scrolling for each project
     var layout = root.dataset.home || '', round = !!layout, loop = round ? count : total;
     var R, cx, dialled = null;
+    var SMALL = .42;                // ring: the farthest circle, against the front one
     var STEP = 2 * Math.PI / count, REST = Math.PI / 4;     // the chosen hole rests at half past four, by the stop
 
     function measure() {
@@ -56,8 +57,8 @@
         }
         if (layout === 'ring') {
             size = Math.min(W * .4, room * .36);
-            R = Math.min(W * .36, room * .4);        // as wide as fits without touching the bar
-            cx = W / 2 - size / 4;
+            R = Math.min(W * .33, room * .385);       // as wide as fits without touching the bar
+            cx = W / 2 - size * (1 - SMALL) / 4;
         }
         if (size) root.style.setProperty('--s', size + 'px'); else root.style.removeProperty('--s');
         side = cards[0].offsetWidth;
@@ -105,7 +106,7 @@
                 if (c.hiddenNow) { c.hiddenNow = false; c.style.visibility = ''; }
                 // Clockwise, as a dial turns; while opening it also unwinds into place
                 var angle = (layout === 'dial' ? REST : 0) - d * STEP - (1 - spread) * 3;
-                var close = layout === 'dial' ? 1 + lift[n] * .1 : .17 + .83 * Math.pow((1 + Math.cos(d * STEP)) / 2, 1.7);
+                var close = layout === 'dial' ? 1 + lift[n] * .1 : SMALL + (1 - SMALL) * Math.pow((1 + Math.cos(d * STEP)) / 2, 1.7);
                 var far = R * spread * (layout === 'dial' ? 1 : 1 + lift[n] * .12);
                 var top = Math.round(1000 - Math.abs(d) * 20);
                 if (c.order !== top) { c.order = top; c.style.zIndex = top; }
