@@ -148,11 +148,6 @@ ul { list-style: none; padding: 0; }
 .ad :is(strong, b) { font-size: 1.25em; font-weight: 700; line-height: 1; text-transform: uppercase; }
 .copy b { grid-area: 1 / 2; font-variant-numeric: tabular-nums; }
 .copy span { grid-area: 2 / 1 / 3 / 3; padding-top: .2em; }
-.house { padding: .9em .4em .55em; background: var(--k); color: var(--page); }
-.house strong { display: block; }
-.house svg { display: block; width: 46%; margin-bottom: 1.4em; fill: currentColor; }
-.house:is(:hover, :focus-visible) svg { animation: ring 1.6s ease-in-out infinite; }
-.house > span { display: block; padding-top: .2em; overflow-wrap: anywhere; }
 
 /* White on red: page, bar and menus turn with it */
 [data-tone="red"] { --bg: var(--red); --ink: #fff; --k: #fff; --page: var(--red); --dark: var(--red); }
@@ -168,7 +163,6 @@ ul { list-style: none; padding: 0; }
 }
 /* It is set block after block, in reading order (home.js adds .due to those still to come) */
 [data-home="book"].loading .book, .book > .due { visibility: hidden; }
-@media (prefers-reduced-motion: reduce) { .house svg { animation: none !important; } }
 
 /* Opening, in order: 0885 rings in the middle and goes; the projects open; then logo, menu
    and captions rise together, one gesture running from left to right. No fades. */

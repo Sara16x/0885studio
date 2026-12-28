@@ -198,11 +198,6 @@
                 text('strong', o.p.name, copy); text('b', o.p.year, copy); text('span', o.p.about, copy);
             });
         });
-        var ring = add('a', 'ad house');
-        ring.href = menu.querySelector('a[href^="mailto:"]').href;
-        ring.append(document.querySelector('.logo svg').cloneNode(true));
-        text('strong', 'Ring 0885', ring);
-        text('span', ring.href.replace('mailto:', ''), ring);
         // Pointing at a project marks it wherever it is listed
         pages.addEventListener('pointerover', function (e) {
             var a = e.pointerType === 'mouse' && e.target.closest('[data-p]');
