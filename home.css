@@ -93,6 +93,9 @@ ul { list-style: none; padding: 0; }
 :is([data-home="dial"], [data-home="ring"]) .deck { cursor: grab; }
 :is([data-home="dial"], [data-home="ring"]) .deck:active { cursor: grabbing; }
 
+/* Sizes change all the time here: let each circle be redrawn sharp at its own size */
+[data-home="ring"] .card { will-change: auto; }
+
 /* The two empty corners hold the name, above, and the discipline, below */
 .labels { pointer-events: none; text-transform: uppercase; }
 .labels p { position: fixed; z-index: 150; left: var(--edge); top: clamp(4.2rem, 6vw, 7rem); max-width: 40vw; }
