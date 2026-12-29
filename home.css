@@ -113,7 +113,8 @@ ul { list-style: none; padding: 0; }
 [data-home]:not([data-home=""], [data-home="book"]) .labels p:last-child { inset: .1em 0 auto; text-align: left; text-wrap: wrap; }
 
 /* The directory: columns, headings on a bar, lines, and advertisements printed in one ink.
-   One stroke everywhere, square corners. data-tone: nothing = red on white, "red" = white on red, "black" = red on black.
+   One stroke everywhere, square corners. data-tone: nothing = red on white, "red" = white on red, "black" = red on black,
+   "text" = red on white with no solid bars, so that every word is red.
    --k is the ink of a block; --dark, if set, that of its picture. */
 .book { display: none; }
 [data-home="book"] { --k: var(--red); --page: #fff; --stroke: 1px solid; }
@@ -153,6 +154,9 @@ ul { list-style: none; padding: 0; }
 [data-tone="red"] { --bg: var(--red); --ink: #fff; --k: #fff; --page: var(--red); --dark: var(--red); }
 /* Red on black */
 [data-tone="black"] { --bg: #000; --page: #000; }
+/* Only red words: headings and chosen lines get a frame instead of a solid bar */
+[data-tone="text"] .heading { background: none; color: var(--k); border: var(--stroke) var(--k); }
+[data-tone="text"] .line:is(.hit, :focus-visible, :active) { background: none; color: var(--k); outline: var(--stroke) var(--k); outline-offset: 0; }
 /* Pictures as they are, instead of printed in one ink */
 [data-pics="plain"] .ink { background: none; }
 [data-pics="plain"] .ink img { filter: none; mix-blend-mode: normal; }
