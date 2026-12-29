@@ -113,7 +113,7 @@ ul { list-style: none; padding: 0; }
 [data-home]:not([data-home=""], [data-home="book"]) .labels p:last-child { inset: .1em 0 auto; text-align: left; text-wrap: wrap; }
 
 /* The directory: columns, headings on a bar, lines, and advertisements printed in one ink.
-   One stroke everywhere, square corners. data-tone: nothing = red on white, "red" = white on red, "black" = red on black.
+   One stroke everywhere, square corners. data-tone: nothing = red on white, "red" = white on red.
    --k is the ink of a block; --dark, if set, that of its picture. */
 .book { display: none; }
 [data-home="book"] { --k: var(--red); --page: #fff; --stroke: 1px solid; }
@@ -151,8 +151,6 @@ ul { list-style: none; padding: 0; }
 
 /* White on red: page, bar and menus turn with it */
 [data-tone="red"] { --bg: var(--red); --ink: #fff; --k: #fff; --page: var(--red); --dark: var(--red); }
-/* Red on black */
-[data-tone="black"] { --bg: #000; --page: #000; }
 /* Pictures as they are, instead of printed in one ink */
 [data-pics="plain"] .ink { background: none; }
 [data-pics="plain"] .ink img { filter: none; mix-blend-mode: normal; }
@@ -254,8 +252,4 @@ html:not(.loading):not(.open) :is(.top > .logo, .top > nav a, .burger, .labels p
     .js .top nav > a:is(:hover, :active, :focus-visible) { background: none; }
     .ring { width: fit-content; padding: .08em .3em .1em; background: var(--red); color: #fff; }
     [data-tone="red"] .ring { background: #fff; color: var(--red); }
-    .js.open[data-tone="black"] { --bg: #000; }
-    .js.open[data-tone="black"] .top nav { background: #000; }
-    .js[data-tone="black"] .top nav a:is(:hover, :active, :focus-visible):not(nav > a) { color: #000; }
-    [data-tone="black"] .ring { color: #000; }
 }
