@@ -37,7 +37,8 @@
     <link rel="preload" href="fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
     <script>document.documentElement.classList.add('js', 'wait');</script>
     <link rel="stylesheet" href="home.css?v=44">
-    <link rel="stylesheet" href="project.css?v=9">
+    <link rel="stylesheet" href="project.css?v=10">
+    <link rel="stylesheet" href="about.css?v=1">
 
     <link rel="icon" type="image/svg+xml" href="img/backgroundlogo.svg">
     <link rel="apple-touch-icon" href="img/backgroundlogo.svg">
@@ -80,32 +81,63 @@
         </nav>
     </header>
 
-    <main id="main">
-        <article class="project">
-            <div class="about plain">
-                <header>
-                    <div class="row"><h1>Sara Cannone</h1> <span>Italy</span></div>
-                    <p>Creative Director and Visual Designer · 0885archive</p>
-                </header>
-                <p>0885archive is a working archive of visual design projects developed across brand identity, editorial, motion and digital exhibition. It collects what gets made, what gets tested, and what survives the process. The archive is led by Sara Cannone, who builds these projects together with people who have a story worth telling.</p>
-                <section data-at="explore">
-                    <h2>Approach</h2>
-                    <p>Every project arrives with its own logic and deserves to be treated that way: listening before deciding, questioning before delivering. Research and experimenting are the foundation of the first phase, iteration is the engine, and the brief is a starting point rather than a ceiling. The goal is work that holds up when the trends move on.</p>
-                </section>
-                <section class="pillar" data-at="explore"><h2>Explore</h2></section>
-                <section class="pillar" data-at="travel"><h2>Travel</h2></section>
-                <section class="pillar" data-at="improve"><h2>Improve</h2></section>
+    <main id="main" class="me">
+        <article>
+            <div class="hello">
+                <div class="portrait">
+                    <img src="about/profile_02.jpg" width="1595" height="1595" alt="Portrait of Sara Cannone, visual designer at 0885studio" fetchpriority="high" decoding="async">
+                    <div class="peek" aria-hidden="true">
+                        <a href="digitaldesignweek.html" style="left: 12%; top: 9%; color: #000" tabindex="-1">1<img src="img/home/digitaldesignweek-640.webp" width="640" height="640" alt=""></a>
+                        <a href="digitalyachtweek.html" style="left: 37%; top: 6%; color: #000" tabindex="-1">2<img src="img/home/digitalyachtweek-640.webp" width="640" height="640" alt=""></a>
+                        <a href="statiframmentari.html" style="left: 66%; top: 11%; color: #000" tabindex="-1">3<img src="img/home/statiframmentari-640.webp" width="640" height="640" alt=""></a>
+                        <a href="damasu.html" style="left: 88%; top: 7%; color: #000" tabindex="-1">4<img src="img/home/damasu-640.webp" width="640" height="640" alt=""></a>
+                        <a href="empiria.html" style="left: 28%; top: 37%" tabindex="-1">5<img src="img/home/empiria-640.webp" width="640" height="640" alt=""></a>
+                        <a href="fino.html" style="left: 57%; top: 25%" tabindex="-1">6<img src="img/home/fino-640.webp" width="640" height="640" alt=""></a>
+                        <a href="sancalisto.html" style="left: 91%; top: 34%" tabindex="-1">7<img src="img/home/sancalisto-640.webp" width="640" height="640" alt=""></a>
+                        <a href="lc23.html" style="left: 22%; top: 55%" tabindex="-1">8<img src="img/home/lc23-640.webp" width="640" height="640" alt=""></a>
+                        <a href="manne.html" style="left: 80%; top: 52%" tabindex="-1">9<img src="img/home/manne-640.webp" width="640" height="640" alt=""></a>
+                        <a href="daviscup.html" style="left: 50%; top: 69%" tabindex="-1">10<img src="img/home/daviscup-640.webp" width="640" height="640" alt=""></a>
+                        <a href="insightintogrids.html" style="left: 12%; top: 86%" tabindex="-1">11<img src="img/home/insightintogrids-720.webp" width="640" height="640" alt=""></a>
+                        <a href="ildivo.html" style="left: 91%; top: 77%; color: #000" tabindex="-1">12<img src="img/home/ildivo-720.webp" width="640" height="640" alt=""></a>
+                    </div>
+                </div>
+                <p class="ends"><span>Creative Director and Visual Designer</span> <span>0885archive</span></p>
+                <div class="name">
+                    <h1>Name: Sara Cannone</h1>
+                    <p>Based: Italy</p>
+                </div>
+                <p>0885archive is a working archive of visual design projects developed across brand identity, editorial, motion and digital exhibition.</p>
+                <p>It collects what gets made, what gets tested, and what survives the process.</p>
+                <p>The archive is led by Sara Cannone, who builds these projects together with people who have a story worth telling.</p>
             </div>
-            <div class="photos">
-                <img src="about/profile_02.jpg" width="1595" height="1595" alt="Portrait of Sara Cannone, visual designer at 0885studio" fetchpriority="high" decoding="async">
-                <img id="explore" src="about/explore.gif" width="1080" height="1080" alt="Explore — research and visual exploration" loading="lazy" decoding="async">
-                <img id="travel" src="about/travel.gif" width="1080" height="1080" alt="Travel — drawing inspiration from places and cultures" loading="lazy" decoding="async">
-                <img id="improve" src="about/improve.gif" width="1080" height="1080" alt="Improve — iterating until the design feels right" loading="lazy" decoding="async">
+            <section aria-labelledby="approach">
+                <h2 id="approach">Approach</h2>
+                <p>Every project arrives with its own logic and deserves to be treated that way: listening before deciding, questioning before delivering. Research and experimenting are the foundation of the first phase, iteration is the engine, and the brief is a starting point rather than a ceiling. The goal is work that holds up when the trends move on.</p>
+            </section>
+            <div class="pillars">
+                <figure><img src="about/explore.gif" width="1080" height="1080" alt="Explore — research and visual exploration" loading="lazy" decoding="async"><figcaption>Explore</figcaption></figure>
+                <figure><img src="about/travel.gif" width="1080" height="1080" alt="Travel — drawing inspiration from places and cultures" loading="lazy" decoding="async"><figcaption>Travel</figcaption></figure>
+                <figure><img src="about/improve.gif" width="1080" height="1080" alt="Improve — iterating until the design feels right" loading="lazy" decoding="async"><figcaption>Improve</figcaption></figure>
             </div>
+            <section aria-labelledby="featured">
+                <h2 id="featured">Featured works</h2>
+                <ol class="works peek" role="list">
+                    <li><a href="digitaldesignweek.html"><span class="n">1</span><span class="row"><span>Digital Design Week</span> <span>2026</span></span><small>Brand Identity &amp; Art Direction</small><img src="img/home/digitaldesignweek-640.webp" width="640" height="640" alt=""></a></li>
+                    <li><a href="digitalyachtweek.html"><span class="n">2</span><span class="row"><span>Digital Yacht Week</span> <span>2026</span></span><small>Brand Identity &amp; Art Direction</small><img src="img/home/digitalyachtweek-640.webp" width="640" height="640" alt=""></a></li>
+                    <li><a href="statiframmentari.html"><span class="n">3</span><span class="row"><span>Stati Frammentari</span> <span>2024</span></span><small>Editorial design</small><img src="img/home/statiframmentari-640.webp" width="640" height="640" alt=""></a></li>
+                    <li><a href="damasu.html"><span class="n">4</span><span class="row"><span>Damasu</span> <span>2024</span></span><small>Editorial design &amp; Coding</small><img src="img/home/damasu-640.webp" width="640" height="640" alt=""></a></li>
+                    <li><a href="empiria.html"><span class="n">5</span><span class="row"><span>Empiria</span> <span>2025</span></span><small>Editorial Design &amp; AI Exploration</small><img src="img/home/empiria-640.webp" width="640" height="640" alt=""></a></li>
+                    <li><a href="fino.html"><span class="n">6</span><span class="row"><span>Fino</span> <span>2024</span></span><small>Brand identity &amp; Pack design</small><img src="img/home/fino-640.webp" width="640" height="640" alt=""></a></li>
+                    <li><a href="sancalisto.html"><span class="n">7</span><span class="row"><span>San Calisto</span> <span>2024</span></span><small>Photography &amp; Visual design</small><img src="img/home/sancalisto-640.webp" width="640" height="640" alt=""></a></li>
+                    <li><a href="lc23.html"><span class="n">8</span><span class="row"><span>LC23 Summer School</span> <span>2024</span></span><small>Strategy &amp; Visual design</small><img src="img/home/lc23-640.webp" width="640" height="640" alt=""></a></li>
+                    <li><a href="manne.html"><span class="n">9</span><span class="row"><span>Mannè</span> <span>2023</span></span><small>Visual design</small><img src="img/home/manne-640.webp" width="640" height="640" alt=""></a></li>
+                    <li><a href="daviscup.html"><span class="n">10</span><span class="row"><span>Davis Cup</span> <span>2022</span></span><small>Visual design</small><img src="img/home/daviscup-640.webp" width="640" height="640" alt=""></a></li>
+                    <li><a href="insightintogrids.html"><span class="n">11</span><span class="row"><span>Insight into grids</span> <span>2023</span></span><small>Motion graphics</small><img src="img/home/insightintogrids-720.webp" width="640" height="640" alt=""></a></li>
+                    <li><a href="ildivo.html"><span class="n">12</span><span class="row"><span>Il Divo</span> <span>2024</span></span><small>Video editing</small><img src="img/home/ildivo-720.webp" width="640" height="640" alt=""></a></li>
+                </ol>
+            </section>
+            <p class="bye">Hi, I love how design connects me with other beings.<br> Thank you for making it this far! If you want to share creative ideas, feel free to <a href="mailto:0885archive@gmail.com">reach out</a>. Let's create something great together!</p>
         </article>
-        <div class="turn bye">
-            <p>Hi, I love how design connects me with other beings. Thank you for making it this far! If you want to share creative ideas, feel free to <a href="mailto:0885archive@gmail.com">reach out</a>. Let's create something great together!</p>
-        </div>
     </main>
 
     <footer class="foot">
@@ -113,7 +145,7 @@
         <a href="mailto:0885archive@gmail.com">0885archive@gmail.com</a>
     </footer>
 
-    <script src="project.js?v=4" defer></script>
+    <script src="project.js?v=5" defer></script>
 </body>
 
 </html>

@@ -17,14 +17,15 @@
     matchMedia('(max-width: 700px)').addEventListener('change', function () { toggle(false); });
 
     // The square of the previous and next project opens where the mouse points, and stays with it
-    document.querySelectorAll('.turn a').forEach(function (a) {
+    document.querySelectorAll('.turn a, .peek a').forEach(function (a) {
         var img = a.querySelector('img');
-        if (!img) return;
         function place(x, y) {
             img.classList.add('on');
             var s = img.offsetWidth, edge = 8, w = root.clientWidth;
+            // In a list it opens beside the pointer, so that the names stay readable
+            if (a.closest('.peek')) { x += s / 2 + 24; y += s / 2 + 14; }
             img.style.left = Math.max(edge, Math.min(w - s - edge, x - s / 2)) + 'px';
-            img.style.top = Math.max(edge, y - s - 14) + 'px';
+            img.style.top = Math.max(edge, Math.min(innerHeight - s - edge, y - s - 14)) + 'px';
         }
         function away() { img.classList.remove('on'); }
         function point(e) { if (e.pointerType === 'mouse') place(e.clientX, e.clientY); }
@@ -44,16 +45,15 @@
     // Each text with a data-at belongs to the photograph of that id. On a phone it is read right before it;
     // beside the photographs, if all the texts do not fit, only the one of the passing photographs is open.
     var about = document.querySelector('.about'), turn = document.querySelector('.turn'), steps = false;
-    var plain = about.classList.contains('plain');      // the About page: no text closes, the passing one is only marked
-    var texts = Array.from(about.querySelectorAll('section[data-at]')).map(function (s) {
+    var texts = Array.from(document.querySelectorAll('.about section[data-at]')).map(function (s) {
         var home = document.createComment('');
         s.before(home);
         return { text: s, home: home, at: document.getElementById(s.dataset.at) };
     });
     function open(n) { texts.forEach(function (t, i) { t.text.classList.toggle('now', i === n); }); }
     function follow() {
-        if (!steps && !plain) return;
-        var n = plain ? -1 : 0;
+        if (!steps) return;
+        var n = 0;
         texts.forEach(function (t, i) { if (t.at.getBoundingClientRect().top <= innerHeight / 2) n = i; });
         if (innerHeight + scrollY >= root.scrollHeight - 2) n = texts.length - 1;
         open(n);
@@ -62,16 +62,18 @@
         var phone = innerWidth <= 700, room = innerHeight - turn.offsetHeight, most = 0;
         texts.forEach(function (t) { if (phone) t.at.before(t.text); else t.home.after(t.text); });
         about.classList.remove('steps', 'tall');
-        steps = !phone && !plain && texts.length > 1 && about.offsetHeight > room;
+        steps = !phone && texts.length > 1 && about.offsetHeight > room;
         about.classList.toggle('steps', steps);
         texts.forEach(function (t, i) { if (steps) { open(i); most = Math.max(most, about.offsetHeight); } });
         about.classList.toggle('tall', !phone && Math.max(most, about.offsetHeight) > room);
         follow();
     }
-    arrange();
-    addEventListener('resize', arrange);
-    addEventListener('scroll', follow, { passive: true });
-    document.fonts.ready.then(arrange);
+    if (turn) {
+        arrange();
+        addEventListener('resize', arrange);
+        addEventListener('scroll', follow, { passive: true });
+        document.fonts.ready.then(arrange);
+    }
 
     // Silent videos are fetched when they come near, and play only while in view
     var calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -81,7 +83,7 @@
     document.querySelectorAll('video[loop]').forEach(function (v) { if (calm) v.controls = true; else watch.observe(v); });
 
     function show() { root.classList.remove('wait'); }
-    var first = document.querySelector('.photos > :not(section)'), cover = first;
+    var first = document.querySelector('.photos > :not(section), .portrait img'), cover = first;
     if (first.poster) { cover = new Image(); cover.src = first.poster; }
     cover.decode().then(show, show);
     setTimeout(show, 3000);
