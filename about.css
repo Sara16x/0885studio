@@ -20,7 +20,6 @@
 .pillars figcaption { padding-top: .7em; font-weight: 700; line-height: 1; text-transform: uppercase; }
 
 /* The projects as in the directory, each with its number */
-.archive { max-width: 34em; margin-inline: auto; }
 .archive h2 { text-align: left; }
 .works { margin: 0; padding: 0; list-style: none; text-align: left; line-height: 1; }
 .works a { display: grid; grid-template-columns: 2em 1fr; padding-block: .22em; }
