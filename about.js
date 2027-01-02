@@ -1,9 +1,9 @@
-// 0885studio: About. The projects at the foot of the page, filed on a diagonal as in the home archive
-// and moved by the scroll of the page. Over a project, the mouse becomes its name.
+// 0885studio: About. The projects at the foot of the page, filed on a diagonal as in the home archive,
+// in a frame. They advance while the frame goes by, and can be dragged sideways; the page is never held.
+// Over a project, the mouse becomes its name.
 (function () {
     'use strict';
-    var root = document.documentElement, files = document.querySelector('.files');
-    var stage = files.querySelector('.stage'), list = files.querySelector('ul');
+    var root = document.documentElement, stage = document.querySelector('.stage'), list = stage.querySelector('ul');
     var still = matchMedia('(prefers-reduced-motion: reduce)');
     var count = list.children.length;
 
@@ -29,25 +29,35 @@
         parent.append(e);
         return e;
     }
-    var mouse = add(document.body, 'mouse', '');
-    var labels = add(stage, 'labels', '<p><span></span><span class="year"></span></p><p></p>'), words = labels.querySelectorAll('span');
+    var entry = '<div class="row"><span></span><span></span></div><small></small>';
+    var mouse = add(document.body, 'mouse entry', entry), label = add(stage, 'entry', entry);
+    function write(e, n) {
+        if (e.shown === n) return;
+        e.shown = n;
+        var words = e.querySelectorAll('span');
+        words[0].textContent = facts[n].name;
+        words[1].textContent = facts[n].year;
+        e.lastChild.textContent = facts[n].about;
+    }
 
     var W, H, side, dx, dy, midY;
     var pos = 0, target = 0, speed = 0, opening = 0, opened = false, running = false, before = 0;
-    var point = null, tapped = -1, focused = -1, over = -1, shown = -1;
+    var point = null, tapped = -1, focused = -1, over = -1;
+    var PASS = 6;                   // projects that go by while the frame crosses the screen
+    var pulled = 0, hold = null, moved = false;
 
     function measure() {
         W = stage.clientWidth; H = stage.clientHeight;
         var tall = H > W;
         side = cards[0].offsetWidth;
-        dx = W * (tall ? .13 : .108);
-        dy = H * (tall ? .098 : .145);
-        midY = (H + document.querySelector('.top').offsetHeight) / 2;
+        dx = W * (tall ? .13 : .078);
+        dy = H * (tall ? .098 : .105);
+        midY = H / 2;
         scrolled();
     }
     function scrolled() {
-        var room = files.offsetHeight - H;
-        target = Math.max(0, Math.min(1, -files.getBoundingClientRect().top / room)) * (count - 1);
+        var gone = (innerHeight - stage.getBoundingClientRect().top) / (innerHeight + H);
+        target = (Math.max(0, Math.min(1, gone)) - .5) * PASS + pulled;
         wake();
     }
     function depth(n) { return ((n - pos + total / 2) % total + total) % total - total / 2; }
@@ -91,17 +101,11 @@
 
         mouse.classList.toggle('on', over >= 0);
         if (over >= 0) {
-            if (mouse.textContent !== facts[over].name) mouse.textContent = facts[over].name;
+            write(mouse, over);
             var half = mouse.offsetWidth / 2;
             mouse.style.transform = 'translate(' + (Math.max(half, Math.min(root.clientWidth - half, point.x)) - half) + 'px,' + (point.y - mouse.offsetHeight / 2) + 'px)';
         }
-        var name = raised < 0 ? front : raised;
-        if (name !== shown) {
-            shown = name;
-            words[0].textContent = facts[name].name;
-            words[1].textContent = facts[name].year;
-            labels.lastChild.textContent = facts[name].about;
-        }
+        write(label, raised < 0 ? front : raised);
         running = busy;
         if (busy) requestAnimationFrame(draw);
     }
@@ -117,18 +121,43 @@
     addEventListener('resize', measure);
     addEventListener('pageshow', function () { tapped = -1; wake(); });
 
+    // Dragged sideways, with the mouse or a finger. Up and down always belongs to the page
+    function pull(px) { pulled -= px / dx; tapped = -1; scrolled(); }
+    stage.addEventListener('pointerdown', function (e) { moved = false; if (!e.button) hold = { x: e.clientX, t: e.timeStamp, v: 0 }; });
+    addEventListener('pointermove', function (e) {
+        if (!hold) return;
+        var by = e.clientX - hold.x, dt = Math.max(1, e.timeStamp - hold.t);
+        if (!moved && Math.abs(by) < 6) return;
+        moved = true;
+        hold = { x: e.clientX, t: e.timeStamp, v: .7 * by / dt + .3 * hold.v };
+        pull(by);
+    });
+    addEventListener('pointerup', function (e) {
+        if (hold && moved && e.timeStamp - hold.t < 80) pull(hold.v * 250);
+        hold = null;
+    });
+    addEventListener('pointercancel', function () { hold = null; });
+    stage.addEventListener('wheel', function (e) {
+        if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+        e.preventDefault();         // a sideways swipe on a trackpad
+        pull(-e.deltaX * .6);
+    }, { passive: false });
+
     cards.forEach(function (c, n) {
         var a = c.querySelector('a'), touch = false;
         // On touch the first tap raises and names a project, the second opens it
         a.addEventListener('pointerdown', function (e) { touch = e.pointerType !== 'mouse'; if (touch) point = null; });
         a.addEventListener('click', function (e) {
+            if (moved) { e.preventDefault(); return; }
             if (touch && tapped !== n) { e.preventDefault(); tapped = n; wake(); }
         });
         a.addEventListener('focus', function () {
             if (!a.matches(':focus-visible')) return;
             focused = n;
-            scrollTo(0, files.offsetTop + (files.offsetHeight - H) * n / (count - 1));
-            wake();
+            stage.scrollIntoView({ block: 'center' });
+            scrolled();
+            pulled += ((n - target + total / 2) % total + total) % total - total / 2;
+            scrolled();
         });
         a.addEventListener('blur', function () { focused = -1; wake(); });
         a.addEventListener('dragstart', function (e) { e.preventDefault(); });
