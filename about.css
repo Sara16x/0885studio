@@ -45,3 +45,14 @@
     .page:not(.wait) .portrait { animation: down .8s cubic-bezier(.7, 0, .15, 1) backwards; }
     .page:not(.wait) .hello > :not(.portrait) { animation: along .5s .24s cubic-bezier(.7, 0, .15, 1) backwards; }
 }
+
+/* The words of the red screen connect into the sentence: about.js moves them. The invitation rings like Ring 0885 */
+.bye { overflow: clip; }
+.word { display: inline-block; white-space: nowrap; }
+.bye a { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+    .bye a.rings { animation: ring 1.1s linear 2; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .bye a:hover { animation: ring 1.1s linear infinite; }
+}
