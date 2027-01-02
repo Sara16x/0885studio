@@ -42,6 +42,15 @@ html.page.js .foot { display: flex; }
 .turn img { display: none; position: fixed; top: 0; left: 0; width: min(14vw, 31svh); height: auto; aspect-ratio: 1; object-fit: cover; pointer-events: none; }
 .turn img.on { display: block; }
 
+/* About: three words, one per photograph, with an arrow on the one now passing; the goodbye at the foot */
+.project .pillar h2 { margin: 0; line-height: 1.25; }
+.about section + .pillar { margin-top: 0; }
+.about section:not(.pillar) + .pillar { margin-top: 2em; }
+.about .pillar.now h2::before { content: "← "; }
+.bye { text-transform: none; line-height: 1.3; }
+.bye p { max-width: 34em; text-wrap: pretty; }
+.bye a { margin: 0; padding: 0; text-decoration: underline; text-underline-offset: .2em; }
+
 /* A tablet has no room for the margin under the logo: photographs and text */
 @media (max-width: 1000px) {
     .page main { --start: 5rem; grid-template-columns: 52vw minmax(0, 1fr); }
@@ -58,6 +67,8 @@ html.page.js .foot { display: flex; }
     .photos { padding: 0; }
     .photos section { padding: 1.6rem var(--edge) 1.8rem; }
     .photos section h2 { margin-top: 0; }
+    .photos section.pillar { margin: 0; padding-block: .7rem; }
+    .photos section:not(.pillar):has(+ .pillar) { padding-bottom: .9rem; }
     .photos [id] { scroll-margin-top: 3.5rem; }
     .turn { position: static; padding: 1.2rem var(--edge); }
 }
