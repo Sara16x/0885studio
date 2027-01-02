@@ -1,9 +1,64 @@
-// 0885studio: About. On the red screen the words lie scattered; when it comes into view they connect
-// into the sentence, once, and the invitation rings.
+// 0885studio: About. Every part of the page moves at its own speed. On the red screen the words lie
+// scattered; when it comes into view they connect into the sentence, once, and the invitation rings.
 (function () {
     'use strict';
     var bye = document.querySelector('.bye');
-    if (!bye || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // The opening screen leaves in layers: each part is held back by a share of the scroll. Further down,
+    // a part is early or late according to how far it is from the middle of the screen, where it is in place.
+    var hello = [], parts = [], pics = [], list = document.querySelector('.archive'), rows = Array.from(list.querySelectorAll('li'));
+    function each(what, f) { Array.from(document.querySelectorAll(what)).forEach(f); }
+    each('.hello > *', function (e, i) { hello.push({ e: e, by: [.32, .23, .13][i] || .08 }); });
+    each('.me section:not(.archive) > *', function (e, i) { parts.push({ e: e, by: i ? .13 : .11 }); });
+    each('.pillars figure', function (e, i) { parts.push({ e: e, by: [-.07, .1, .27][i], wide: true }); });
+    each('.pic', function (e) { pics.push({ e: e, img: e.firstElementChild }); });
+    var seen = scrollY, before = 0, running = false, H, settle, end;
+
+    function measure() {
+        H = innerHeight;
+        var all = hello.concat(parts, pics);
+        all.forEach(function (p) { p.e.style.transform = ''; });
+        rows.forEach(function (r) { r.style.top = ''; });
+        all.forEach(function (p) {
+            var r = p.e.getBoundingClientRect();
+            p.mid = r.top + scrollY + r.height / 2;
+            p.h = r.height;
+        });
+        end = list.getBoundingClientRect().top + scrollY;
+        // By the foot of the page the list must have closed up
+        settle = Math.max(H * .35, end - (document.documentElement.scrollHeight - H) + 20);
+        move();
+    }
+    function put(e, y) { e.style.transform = Math.abs(y) < .05 ? '' : 'translate3d(0,' + y.toFixed(2) + 'px,0)'; }
+    function move() {
+        // Narrow or tall screens leave less room between one part and the next
+        var phone = innerWidth <= 700, much = phone ? .5 : Math.min(1, 800 / H);
+        hello.forEach(function (p) { if (seen < p.mid + H) put(p.e, Math.max(0, seen) * p.by * much); });
+        parts.forEach(function (p) {
+            var d = p.mid - seen - H / 2;
+            if (Math.abs(d) < H * 1.5) put(p.e, phone && p.wide ? 0 : d * p.by * much);
+        });
+        pics.forEach(function (p) {
+            var d = Math.max(-1, Math.min(1, (p.mid - seen - H / 2) / (H / 2 + p.h / 2)));
+            p.img.style.transform = 'translate3d(0,' + (-d * p.h * .08).toFixed(2) + 'px,0) scale(1.17)';
+        });
+        var t = Math.max(0, Math.min(1, (end - seen - settle) / (H - settle)));
+        // Not a transform: the cover that opens at the pointer is placed on the screen, not on its line
+        rows.forEach(function (r, i) { r.style.top = t ? (t * (i + 1) * 20).toFixed(1) + 'px' : ''; });
+    }
+    function step(now) {
+        var dt = Math.min(.05, (now - before) / 1000 || .016);
+        before = now;
+        seen += (scrollY - seen) * (1 - Math.exp(-dt * 12));
+        if (Math.abs(scrollY - seen) < .1) { seen = scrollY; running = false; }
+        move();
+        if (running) requestAnimationFrame(step);
+    }
+    addEventListener('scroll', function () { if (!running) { running = true; before = 0; requestAnimationFrame(step); } }, { passive: true });
+    addEventListener('resize', measure);
+    measure();
+    document.fonts.ready.then(measure);
 
     // One box for each word; the link, with its full stop, is one
     var words = [];

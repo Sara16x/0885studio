@@ -1,11 +1,11 @@
 /* 0885studio: About, on top of home.css and project.css. One centred column, from the portrait down. */
-.page main.me { --ink: var(--red); display: block; padding: 0 var(--edge) clamp(5rem, 9vw, 9rem); text-align: center; line-height: 1.3; }
+.page main.me { --ink: var(--red); display: block; padding: 0 var(--edge); text-align: center; line-height: 1.3; }
 .page:has(.me) .top { background: var(--bg); pointer-events: auto; }
 .me :is(h1, h2) { font: inherit; }
 
 .hello { padding-top: clamp(6.5rem, 9vw, 10rem); }
 .portrait { width: clamp(200px, 17vw, 340px); margin-inline: auto; }
-.portrait > img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 32% 50%; }
+.portrait img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 32% 50%; }
 .ends { display: flex; justify-content: space-between; margin-block: clamp(3rem, 4.6vw, 5.5rem); line-height: 1; }
 .name { margin-bottom: 2.4rem; font-size: clamp(1.5rem, 2.1vw, 2.4rem); line-height: .88; text-transform: uppercase; }
 
@@ -56,3 +56,10 @@
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
     .bye a:hover { animation: ring 1.1s linear infinite; }
 }
+
+/* Parallax: about.js moves the parts at different speeds. A picture slides inside its own frame,
+   and the archive comes up over the red screen, which stays where it is */
+.pic { display: block; overflow: clip; }
+.bye { position: sticky; top: 0; }
+.me .archive { display: flex; flex-direction: column; min-height: calc(100svh - 3.4rem); overflow: clip; position: relative; z-index: 1; margin: 25svh calc(-1 * var(--edge)) 0; padding: clamp(3rem, 5vw, 5rem) var(--edge) 3rem; background: var(--bg); }
+.works li { position: relative; }
