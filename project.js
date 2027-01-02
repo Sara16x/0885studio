@@ -17,13 +17,15 @@
     matchMedia('(max-width: 700px)').addEventListener('change', function () { toggle(false); });
 
     // The square of the previous and next project opens where the mouse points, and stays with it
-    document.querySelectorAll('.turn a').forEach(function (a) {
+    document.querySelectorAll('.turn a, .peek a').forEach(function (a) {
         var img = a.querySelector('img');
         function place(x, y) {
             img.classList.add('on');
             var s = img.offsetWidth, edge = 8, w = root.clientWidth;
+            // In a list it opens beside the pointer, so that the names stay readable
+            if (a.closest('.peek')) { x += s / 2 + 24; y += s / 2 + 14; }
             img.style.left = Math.max(edge, Math.min(w - s - edge, x - s / 2)) + 'px';
-            img.style.top = Math.max(edge, y - s - 14) + 'px';
+            img.style.top = Math.max(edge, Math.min(innerHeight - s - edge, y - s - 14)) + 'px';
         }
         function away() { img.classList.remove('on'); }
         function point(e) { if (e.pointerType === 'mouse') place(e.clientX, e.clientY); }

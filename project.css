@@ -39,8 +39,8 @@ html.page.js .foot { display: flex; }
 .turn a { margin-inline: -.3em; padding: .22em .3em .26em; }
 /* Pointing at them shows the project they lead to: a square at the pointer, at once. project.js places it */
 .turn { z-index: 10; }
-.turn img { display: none; position: fixed; z-index: 250; top: 0; left: 0; width: min(14vw, 31svh); height: auto; aspect-ratio: 1; object-fit: cover; pointer-events: none; }
-.turn img.on { display: block; }
+.turn img, .peek a img { display: none; position: fixed; z-index: 250; top: 0; left: 0; width: min(14vw, 31svh); height: auto; aspect-ratio: 1; object-fit: cover; pointer-events: none; }
+.turn img.on, .peek a img.on { display: block; }
 
 /* A tablet has no room for the margin under the logo: photographs and text */
 @media (max-width: 1000px) {

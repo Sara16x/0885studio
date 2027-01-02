@@ -1,5 +1,5 @@
 /* 0885studio: About, on top of home.css and project.css. One centred column, from the portrait down. */
-.page main.me { --ink: var(--red); display: block; padding: 0 var(--edge) 2rem; text-align: center; line-height: 1.3; }
+.page main.me { --ink: var(--red); display: block; padding: 0 var(--edge) clamp(5rem, 9vw, 9rem); text-align: center; line-height: 1.3; }
 .page:has(.me) .top { background: var(--bg); pointer-events: auto; }
 .me :is(h1, h2) { font: inherit; }
 
@@ -19,36 +19,21 @@
 .pillars img { display: block; width: 100%; height: auto; }
 .pillars figcaption { padding-top: .7em; font-weight: 700; line-height: 1; text-transform: uppercase; }
 
-/* The projects filed as in the home archive. The page scrolls, the drawer holds still; about.js moves it */
-.me .works { margin-inline: calc(-1 * var(--edge)); }
-.works ul { margin: 0; }
-.works h2 { padding-inline: var(--edge); text-align: left; }
-.js .files { height: 210svh; margin-top: -2rem; }
-.js .stage { --s: min(28vw, 52svh); position: sticky; top: 0; height: 100svh; overflow: clip; user-select: none; -webkit-user-select: none; }
-.js .works .card h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-/* A raised project can still be pointed at where it stood */
-.card.up a::after { content: ""; position: absolute; inset: 100% 0 auto; height: 20%; }
-/* The name of a project is always an entry of the directory: name, dots, year, and what it was under it */
-.entry { line-height: 1; letter-spacing: var(--tight); text-align: left; }
-.entry small { display: block; padding-top: .15em; font-size: max(.6875rem, .85em); letter-spacing: -.045em; }
-.stage .entry { position: absolute; z-index: 2000; top: clamp(4.2rem, 6vw, 7rem); left: var(--edge); width: min(14.5em, 52%); pointer-events: none; }
-.stage:not(.filed) .entry { display: none; }
-.mouse { display: none; position: fixed; z-index: 190; top: 0; left: 0; width: max-content; min-width: 15em; padding: .45em .55em .5em; background: #fff; color: var(--red); font-size: clamp(.875rem, 1.05vw, 1.2rem); pointer-events: none; }
-.mouse .row span { white-space: nowrap; }
-.mouse .row::before { min-width: 2.5em; }
-@media (hover: hover) and (pointer: fine) {
-    .stage .entry { display: none; }
-    .stage .card a { cursor: none; }
-    .mouse.on { display: block; }
-}
+/* The projects as in the directory, each with its number */
+.archive { max-width: 34em; margin-inline: auto; }
+.archive h2 { text-align: left; }
+.works { margin: 0; padding: 0; list-style: none; text-align: left; line-height: 1; }
+.works a { display: grid; grid-template-columns: 2em 1fr; padding-block: .22em; }
+.works small { grid-column: 2; padding-top: .1em; font-size: max(.6875rem, .85em); letter-spacing: -.045em; }
+.n { font-variant-numeric: tabular-nums; }
 .bye a { text-decoration: underline; text-underline-offset: .2em; }
 
 @media (max-width: 700px) {
-    .js .stage { --s: 56vw; }
     .portrait { width: 56vw; }
     .pillars { grid-template-columns: 1fr; margin-inline: calc(-1 * var(--edge)); }
     .pillars figcaption { padding-block: .8em 1.6em; }
     .pillars figure:last-child figcaption { padding-bottom: 0; }
+    .works a { padding-block: .4em; }
 }
 
 /* Opening, as on the project pages */
